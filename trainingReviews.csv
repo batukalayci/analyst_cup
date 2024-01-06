@@ -1,4 +1,4 @@
-hAuthorId,RecipeId,Rating,Like,TestSetId
+AuthorId,RecipeId,Rating,Like,TestSetId
 1000036C,320576,,False,
 1000216B,189335,,False,
 1000221A,133043,2.0,False,
