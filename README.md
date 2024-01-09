@@ -4,7 +4,7 @@ Repo for AC
 Data Preprocessing (w/ descending Priority): 
 - in reviews, convert TRUE to 1 and FALSE to 0 - BATU
 - create a total time column in recipes - BATU
-- create column for high calories, highProtein etc. bool in recipes - JAN
+- create column for high calories, highProtein etc. bool in recipes
 - delete Name column in recipes - BATU
 - for NA values: - NESLIHAN
     - in Diets, only one NA Value - delete
@@ -18,7 +18,8 @@ Data Preprocessing (w/ descending Priority):
 - in Requests, in column Time, round to nearest integer (keep in seconds) - DURU
 - in Requests, in columns HighCalories, etc.: change integer to double - DURU
 - in Requests, in columns HighCalories, etc.: change Yes -> 1, No -> 0, Indifferent -> 0.5 - DURU
-- create RequestRelevanceScore Column after merging - JAN
+- merge datasets
+- create RequestRelevanceScore Column after merging
 - check how important variables are (with p-value or R-squared) in all - ON SATURDAY
 
 
