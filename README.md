@@ -25,7 +25,6 @@ Data Preprocessing (w/ descending Priority):
 
 
 Check if necessary:
-- standardize recipe yield in recipes
 - create column for vegan/vegetarian/meat in recipes
-
+- keep RecipeIngredientQuantities and RecipeCategory Column in back of head
 
