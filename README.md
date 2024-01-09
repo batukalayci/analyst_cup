@@ -9,5 +9,5 @@ Tidy Data:
 - standardize recipe yield in recipes 
 - check columns with NA values - decide what to do with them in recipes
 - in reviews, convert TRUE to 1 and FALSE to 0
-- change ids in all
+- create RequestRelevanceScore Column after merging
 
