@@ -11,13 +11,20 @@ Data Preprocessing (w/ descending Priority):
     - in Diets, only one NA Value - delete
     - in Recipe
         - delete RecipeYield column
-        - 
+        - take average/median of RecipeServing
+    - in Reviews
+        - delete Ratings Column
+    - in Requests
+        - no NA values
+- in Requests, in column Time, change to nearest integer
+- in Requests, in columns HighCalories, etc.: change integer to double
+- in Requests, in columns HighCalories, etc.: change Yes -> 1, No -> 0, Indifferent -> 0.5
 - create RequestRelevanceScore Column after merging
 - check how important variables are (with p-value or R-squared) in all
 - threshold for correlation (?)
 
 
-check if necessary:
+Check if necessary:
 - standardize recipe yield in recipes
 - create column for vegan/vegetarian/meat in recipes
 
