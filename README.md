@@ -16,7 +16,7 @@ Data Preprocessing (w/ descending Priority):
         - delete Ratings Column
     - in Requests
         - no NA values
-- in Requests, in column Time, change to nearest integer
+- in Requests, in column Time, change to nearest integer (keep in seconds)
 - in Requests, in columns HighCalories, etc.: change integer to double
 - in Requests, in columns HighCalories, etc.: change Yes -> 1, No -> 0, Indifferent -> 0.5
 - create RequestRelevanceScore Column after merging
