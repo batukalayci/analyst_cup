@@ -35,7 +35,7 @@ recipes['isHighProtein'] = (recipes['ProteinContent'] > prot_threshold).astype(i
 
 #----------------------------------------------------------------------------------------------------------------------------
 
-#creating the Request Relevance Score
+#CREATING THE REQUESTRELEVANCE SCORE
 
 #HighProtein,LowFat,LowSugar,HighFiber
 
@@ -49,7 +49,7 @@ recipes['isHighProtein'] = (recipes['ProteinContent'] > prot_threshold).astype(i
 
 #-----------------------------------------------------------------------------------------------------------------------------
 
-# merging datasets
+# MERGING DATASETS
 
 #reviewsAndRequests = pd.merge(trainingReviews, requests)
 #reviewsAndRequestsAndRecipes = pd.merge(reviewsAndRequests, recipes, on='RecipeId', how='outer')
