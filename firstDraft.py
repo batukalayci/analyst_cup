@@ -59,3 +59,23 @@ recipes['isHighProtein'] = (recipes['ProteinContent'] > prot_threshold).astype(i
 #print(reviewsAndRequests["Like"])
 #print(reviewsAndRequestsAndRecipes["Like"])
 #print(allDatasets["Like"])
+
+#----------------------------------------------------------------------------------------------------------------------------
+#IN REVIEWS, CONVERT TRUE TO 1 AND FALSE TO 0.
+trainingReviews["Like"] = trainingReviews["Like"].replace({True: 1, False: 0})
+newTrainingReviews = trainingReviews
+#-----------------------------------------------------------------------------------------------------------------------------
+#CREATE A TOTAL TIME COLUMN IN RECIPES
+recipes['TotalTime'] = recipes['CookTime'] + recipes['PrepTime']
+desired_column_order = ['RecipeId', 'Name', 'TotalTime', 'RecipeCategory',
+       'RecipeIngredientQuantities', 'RecipeIngredientParts', 'Calories',
+       'FatContent', 'SaturatedFatContent', 'CholesterolContent',
+       'SodiumContent', 'CarbohydrateContent', 'FiberContent', 'SugarContent',
+       'ProteinContent', 'RecipeServings', 'RecipeYield', 'isHighCalorie',
+       'isHighFat', 'isHighCholesterol', 'isHighSodium', 'isHighCarbs',
+       'isHighFiber', 'isHighSugar', 'isHighProtein']
+recipes = recipes[desired_column_order]
+#-----------------------------------------------------------------------------------------------------------------------------
+#DELETE NAME COLUMN IN RECIPES
+recipes = recipes.drop(['Name'], axis=1)
+#-----------------------------------------------------------------------------------------------------------------------------
