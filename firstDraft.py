@@ -79,3 +79,13 @@ recipes = recipes[desired_column_order]
 #DELETE NAME COLUMN IN RECIPES
 recipes = recipes.drop(['Name'], axis=1)
 #-----------------------------------------------------------------------------------------------------------------------------
+#STANDARIZE REQUESTS
+
+requests['Time'] = requests['Time'].apply(lambda s: round(s, 0))
+requests['Time'] = requests['Time'].astype(int)
+
+requests['HighProtein'] = requests['HighProtein'].apply(lambda p: 0.5 if p == 'Indifferent' else 1.0)
+requests['LowSugar'] = requests['LowSugar'].apply(lambda s: 0.5 if s == 'Indifferent' else 0.0)
+
+requests['LowFat'] = requests['LowFat'].astype(float)
+requests['HighFiber'] = requests['HighFiber'].astype(float)
