@@ -89,3 +89,23 @@ requests['LowSugar'] = requests['LowSugar'].apply(lambda s: 0.5 if s == 'Indiffe
 
 requests['LowFat'] = requests['LowFat'].astype(float)
 requests['HighFiber'] = requests['HighFiber'].astype(float)
+
+#-----------------------------------------------------------------------------------------------------------------------------
+# delete RecipeYield column
+recipes = recipes.drop(['RecipeYield'], axis=1)
+
+# delete NA value in diet
+diet.dropna(inplace=True) #do we want inplace?
+
+#take average/median of RecipeServing
+
+recipeServingsAvg = int(recipes['RecipeServings'].mean()) #it was 8.82 but when we convert it to int then it is 8
+recipes['RecipeServings'].fillna(recipeServingsAvg, inplace=True)
+
+unique_values = recipes['RecipeServings'].unique()
+print(unique_values)  #take a look at THE number
+
+#in Reviews delete Ratings Column
+newTrainingReviews = newTrainingReviews.drop(['Rating'], axis=1)
+
+
