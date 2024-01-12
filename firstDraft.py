@@ -93,7 +93,6 @@ requests['HighFiber'] = requests['HighFiber'].astype(float)
 #-----------------------------------------------------------------------------------------------------------------------------
 # delete RecipeYield column
 recipes = recipes.drop(['RecipeYield'], axis=1)
-
 # delete NA value in diet
 diet.dropna(inplace=True) #do we want inplace?
 
