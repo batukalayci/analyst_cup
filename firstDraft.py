@@ -97,7 +97,20 @@ all_merged = pd.merge(newTrainingReviews, recipe_request_diet, on=['AuthorId', '
 
 all_merged.drop(['TestSetId'], axis=1, inplace=True)
 
-print(all_merged)
+all_merged.drop(['AuthorId', 'RecipeCategory', 'RecipeIngredientQuantities', 'RecipeIngredientParts', 'Diet'], axis=1, inplace=True)
+
+corr = all_merged.corr()
+
+plt.figure(figsize=(12, 10))  # You can adjust the size of the figure
+sns.heatmap(corr,
+            annot=True,      # This will write the correlation values in each cell
+            cmap='coolwarm', # Color scheme can be altered; 'coolwarm' is a good choice for correlation
+            vmin=-1, vmax=1, # Set the range of values to be displayed
+            fmt=".2f",       # Format for the annotations
+            linewidths=.5)   # Space between cells
+
+plt.show()
+
 # -----------------------------------------------------------------------------------------------------------------------------
 
 # CREATING THE REQUESTRELEVANCE SCORE
