@@ -2,6 +2,15 @@ import pandas as pd
 import matplotlib.pyplot as plt
 import seaborn as sns
 
+from sklearn.model_selection import train_test_split
+from sklearn.naive_bayes import GaussianNB  # or choose another suitable type
+from sklearn.metrics import accuracy_score
+
+from sklearn.model_selection import train_test_split
+from sklearn.linear_model import LogisticRegression
+from sklearn.preprocessing import StandardScaler
+from sklearn.metrics import accuracy_score, confusion_matrix, classification_report
+
 reviews = pd.read_csv("reviews.csv")
 requests = pd.read_csv("requests.csv")
 recipes = pd.read_csv("recipes.csv")
@@ -109,7 +118,7 @@ sns.heatmap(corr,
             fmt=".2f",       # Format for the annotations
             linewidths=.5)   # Space between cells
 
-plt.show()
+#plt.show()
 
 # -----------------------------------------------------------------------------------------------------------------------------
 
@@ -124,3 +133,31 @@ plt.show()
 # sns.countplot(x='HighCalories', data=requests)
 # plt.title('Distribution of Responses for HighCalories')
 # plt.show()
+
+# -----------------------------------------------------------------------------------------------------------------------------
+
+X = all_merged.drop('Like', axis=1)
+y = all_merged['Like']
+
+# Split data into training and test sets
+X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.25, random_state=42)
+
+# Feature Scaling
+scaler = StandardScaler()
+X_train = scaler.fit_transform(X_train)
+X_test = scaler.transform(X_test)
+
+# Create a Logistic Regression model
+model = LogisticRegression()
+
+# Train the model
+model.fit(X_train, y_train)
+
+# Make predictions
+y_pred = model.predict(X_test)
+
+# Evaluate the model
+print("Accuracy:", accuracy_score(y_test, y_pred))
+print("Confusion Matrix:\n", confusion_matrix(y_test, y_pred))
+print("Classification Report:\n", classification_report(y_test, y_pred))
+
