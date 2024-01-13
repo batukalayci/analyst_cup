@@ -156,8 +156,22 @@ model.fit(X_train, y_train)
 # Make predictions
 y_pred = model.predict(X_test)
 
+def calculate_custom_accuracy(TP, TN, FP, FN):
+    """
+    Calculate the custom accuracy metric as (Sensitivity + Specificity) / 2.
+    Sensitivity (Recall) = TP / (TP + FN)
+    Specificity = TN / (TN + FP)
+    Custom Accuracy = (Sensitivity + Specificity) / 2
+    """
+    sensitivity = TP / (TP + FN) if (TP + FN) != 0 else 0
+    specificity = TN / (TN + FP) if (TN + FP) != 0 else 0
+    custom_accuracy = (sensitivity + specificity) / 2
+    return custom_accuracy
+
+print(calculate_custom_accuracy(20933, 130, 3147, 136))
+
 # Evaluate the model
-print("Accuracy:", accuracy_score(y_test, y_pred))
-print("Confusion Matrix:\n", confusion_matrix(y_test, y_pred))
-print("Classification Report:\n", classification_report(y_test, y_pred))
+#print("Accuracy:", accuracy_score(y_test, y_pred))
+#print("Confusion Matrix:\n", confusion_matrix(y_test, y_pred))
+#print("Classification Report:\n", classification_report(y_test, y_pred))
 
