@@ -168,10 +168,9 @@ def calculate_custom_accuracy(TP, TN, FP, FN):
     custom_accuracy = (sensitivity + specificity) / 2
     return custom_accuracy
 
-print(calculate_custom_accuracy(20933, 130, 3147, 136))
 
 # Evaluate the model
 #print("Accuracy:", accuracy_score(y_test, y_pred))
-#print("Confusion Matrix:\n", confusion_matrix(y_test, y_pred))
+print("Confusion Matrix:\n", confusion_matrix(y_test, y_pred))
 #print("Classification Report:\n", classification_report(y_test, y_pred))
 
