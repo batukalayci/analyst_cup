@@ -80,8 +80,6 @@ recipeServingsAvg = recipeServingsAvg.round(2)
 newRecipes = recipes
 newRecipes['RecipeServings'].fillna(recipeServingsAvg, inplace=True)
 
-unique_values = newRecipes['RecipeServings'].unique()
-
 #in Reviews delete Ratings Column
 newTrainingReviews = newTrainingReviews.drop(['Rating'], axis=1)
 
