@@ -81,10 +81,11 @@ newRecipes = recipes
 newRecipes['RecipeServings'].fillna(recipeServingsAvg, inplace=True)
 
 unique_values = newRecipes['RecipeServings'].unique()
-print(unique_values)
 
 #in Reviews delete Ratings Column
 newTrainingReviews = newTrainingReviews.drop(['Rating'], axis=1)
+
+newTrainingReviews.to_csv('modifiedTrainingreviews', sep=',')
 
 # ----------------------------------------------------------------------------------------------------------------------------
 
