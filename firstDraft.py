@@ -9,10 +9,9 @@ diet = pd.read_csv("diet.csv")
 
 trainingReviews = reviews.iloc[42814:140196]
 
+# ----------------------------------------------------------------------------------------------------------------------------
 
-#----------------------------------------------------------------------------------------------------------------------------
-
-#BINARY VARIABLES IN RECIPES
+# BINARY VARIABLES IN RECIPES
 
 cal_threshold = 600
 fat_threshold = 300
@@ -32,54 +31,29 @@ recipes['isHighFiber'] = (recipes['FiberContent'] > fiber_threshold).astype(int)
 recipes['isHighSugar'] = (recipes['SugarContent'] > sugar_threshold).astype(int)
 recipes['isHighProtein'] = (recipes['ProteinContent'] > prot_threshold).astype(int)
 
+# ----------------------------------------------------------------------------------------------------------------------------
+# IN REVIEWS, CONVERT TRUE TO 1 AND FALSE TO 0.
 
-#----------------------------------------------------------------------------------------------------------------------------
-
-#CREATING THE REQUESTRELEVANCE SCORE
-
-#HighProtein,LowFat,LowSugar,HighFiber
-
-# Descriptive Statistics
-# print(requests['HighCalories'].value_counts())
-
-# Visualization
-# sns.countplot(x='HighCalories', data=requests)
-# plt.title('Distribution of Responses for HighCalories')
-# plt.show()
-
-#-----------------------------------------------------------------------------------------------------------------------------
-
-# MERGING DATASETS
-
-#reviewsAndRequests = pd.merge(trainingReviews, requests)
-#reviewsAndRequestsAndRecipes = pd.merge(reviewsAndRequests, recipes, on='RecipeId', how='outer')
-#allDatasets = pd.merge(reviewsAndRequestsAndRecipes, diet, on='AuthorId', how='outer')
-
-
-#print(reviewsAndRequests["Like"])
-#print(reviewsAndRequestsAndRecipes["Like"])
-#print(allDatasets["Like"])
-
-#----------------------------------------------------------------------------------------------------------------------------
-#IN REVIEWS, CONVERT TRUE TO 1 AND FALSE TO 0.
+trainingReviews = trainingReviews.copy()
 trainingReviews["Like"] = trainingReviews["Like"].replace({True: 1, False: 0})
 newTrainingReviews = trainingReviews
-#-----------------------------------------------------------------------------------------------------------------------------
-#CREATE A TOTAL TIME COLUMN IN RECIPES
+
+# -----------------------------------------------------------------------------------------------------------------------------
+# CREATE A TOTAL TIME COLUMN IN RECIPES
 recipes['TotalTime'] = recipes['CookTime'] + recipes['PrepTime']
 desired_column_order = ['RecipeId', 'Name', 'TotalTime', 'RecipeCategory',
-       'RecipeIngredientQuantities', 'RecipeIngredientParts', 'Calories',
-       'FatContent', 'SaturatedFatContent', 'CholesterolContent',
-       'SodiumContent', 'CarbohydrateContent', 'FiberContent', 'SugarContent',
-       'ProteinContent', 'RecipeServings', 'RecipeYield', 'isHighCalorie',
-       'isHighFat', 'isHighCholesterol', 'isHighSodium', 'isHighCarbs',
-       'isHighFiber', 'isHighSugar', 'isHighProtein']
+                        'RecipeIngredientQuantities', 'RecipeIngredientParts', 'Calories',
+                        'FatContent', 'SaturatedFatContent', 'CholesterolContent',
+                        'SodiumContent', 'CarbohydrateContent', 'FiberContent', 'SugarContent',
+                        'ProteinContent', 'isHighCalorie',
+                        'isHighFat', 'isHighCholesterol', 'isHighSodium', 'isHighCarbs',
+                        'isHighFiber', 'isHighSugar', 'isHighProtein', 'RecipeServings', 'RecipeYield']
 recipes = recipes[desired_column_order]
-#-----------------------------------------------------------------------------------------------------------------------------
-#DELETE NAME COLUMN IN RECIPES
+# -----------------------------------------------------------------------------------------------------------------------------
+# DELETE NAME COLUMN IN RECIPES
 recipes = recipes.drop(['Name'], axis=1)
-#-----------------------------------------------------------------------------------------------------------------------------
-#STANDARIZE REQUESTS
+# -----------------------------------------------------------------------------------------------------------------------------
+# STANDARIZE REQUESTS
 
 requests['Time'] = requests['Time'].apply(lambda s: round(s, 0))
 requests['Time'] = requests['Time'].astype(int)
@@ -90,7 +64,10 @@ requests['LowSugar'] = requests['LowSugar'].apply(lambda s: 0.5 if s == 'Indiffe
 requests['LowFat'] = requests['LowFat'].astype(float)
 requests['HighFiber'] = requests['HighFiber'].astype(float)
 
-#-----------------------------------------------------------------------------------------------------------------------------
+# -----------------------------------------------------------------------------------------------------------------------------
+
+# HANDLING NA VALUES
+
 # delete RecipeYield column
 recipes = recipes.drop(['RecipeYield'], axis=1)
 # delete NA value in diet
@@ -107,4 +84,23 @@ print(unique_values)  #take a look at THE number
 #in Reviews delete Ratings Column
 newTrainingReviews = newTrainingReviews.drop(['Rating'], axis=1)
 
+# ----------------------------------------------------------------------------------------------------------------------------
 
+# MERGING DATASETS
+
+merged_df = pd.merge(recipes, requests, on='RecipeId', how='inner')
+
+
+# -----------------------------------------------------------------------------------------------------------------------------
+
+# CREATING THE REQUESTRELEVANCE SCORE
+
+# HighProtein,LowFat,LowSugar,HighFiber
+
+# Descriptive Statistics
+# print(requests['HighCalories'].value_counts())
+
+# Visualization
+# sns.countplot(x='HighCalories', data=requests)
+# plt.title('Distribution of Responses for HighCalories')
+# plt.show()
