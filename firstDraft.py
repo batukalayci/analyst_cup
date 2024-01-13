@@ -91,9 +91,15 @@ newTrainingReviews.to_csv('modifiedTrainingreviews', sep=',')
 
 # MERGING DATASETS
 
-merged_df = pd.merge(recipes, requests, on='RecipeId', how='inner')
+request_diet = pd.merge(requests, diet, on='AuthorId', how='left')
 
+recipe_request_diet = pd.merge(request_diet, recipes, on='RecipeId', how='left')
 
+all_merged = pd.merge(newTrainingReviews, recipe_request_diet, on=['AuthorId', 'RecipeId'], how='left')
+
+all_merged.drop(['TestSetId'], axis=1, inplace=True)
+
+print(all_merged)
 # -----------------------------------------------------------------------------------------------------------------------------
 
 # CREATING THE REQUESTRELEVANCE SCORE
