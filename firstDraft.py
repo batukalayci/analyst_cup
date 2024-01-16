@@ -8,6 +8,7 @@ from sklearn.metrics import accuracy_score
 
 from sklearn.model_selection import train_test_split
 from sklearn.linear_model import LogisticRegression
+from sklearn.linear_model import Lasso
 from sklearn.preprocessing import StandardScaler
 from sklearn.metrics import accuracy_score, confusion_matrix, classification_report
 
@@ -92,7 +93,6 @@ newRecipes['RecipeServings'].fillna(recipeServingsAvg, inplace=True)
 #in Reviews delete Ratings Column
 newTrainingReviews = newTrainingReviews.drop(['Rating'], axis=1)
 
-newTrainingReviews.to_csv('modifiedTrainingreviews', sep=',')
 
 # ----------------------------------------------------------------------------------------------------------------------------
 
@@ -142,19 +142,24 @@ y = all_merged['Like']
 # Split data into training and test sets
 X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.25, random_state=42)
 
-# Feature Scaling
-scaler = StandardScaler()
-X_train = scaler.fit_transform(X_train)
-X_test = scaler.transform(X_test)
+model = LogisticRegression(penalty='l1', solver='liblinear', C=1.0)
 
-# Create a Logistic Regression model
-model = LogisticRegression()
-
-# Train the model
 model.fit(X_train, y_train)
+print(model.coef_)
 
-# Make predictions
-y_pred = model.predict(X_test)
+# Feature Scaling
+# scaler = StandardScaler()
+# X_train = scaler.fit_transform(X_train)
+# X_test = scaler.transform(X_test)
+#
+# # Create a Logistic Regression model
+# model = LogisticRegression()
+#
+# # Train the model
+# model.fit(X_train, y_train)
+#
+# # Make predictions
+# y_pred = model.predict(X_test)
 
 def calculate_custom_accuracy(TP, TN, FP, FN):
     """
@@ -171,6 +176,6 @@ def calculate_custom_accuracy(TP, TN, FP, FN):
 
 # Evaluate the model
 #print("Accuracy:", accuracy_score(y_test, y_pred))
-print("Confusion Matrix:\n", confusion_matrix(y_test, y_pred))
+#print("Confusion Matrix:\n", confusion_matrix(y_test, y_pred))
 #print("Classification Report:\n", classification_report(y_test, y_pred))
 
