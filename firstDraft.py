@@ -74,6 +74,7 @@ requests['LowSugar'] = requests['LowSugar'].apply(lambda s: 0.5 if s == 'Indiffe
 requests['LowFat'] = requests['LowFat'].astype(float)
 requests['HighFiber'] = requests['HighFiber'].astype(float)
 
+
 # -----------------------------------------------------------------------------------------------------------------------------
 
 # HANDLING NA VALUES
@@ -122,17 +123,24 @@ sns.heatmap(corr,
 
 # -----------------------------------------------------------------------------------------------------------------------------
 
-# CREATING THE REQUESTRELEVANCE SCORE
+#REQUEST RELEVANCE SCORE
 
-# HighProtein,LowFat,LowSugar,HighFiber
-
-# Descriptive Statistics
-# print(requests['HighCalories'].value_counts())
-
-# Visualization
-# sns.countplot(x='HighCalories', data=requests)
-# plt.title('Distribution of Responses for HighCalories')
-# plt.show()
+# columns_pairs = [('HighCalories', 'isHighCalorie'),
+#                  ('HighProtein', 'isHighProtein'),
+#                  ('LowFat', 'isHighFat'),
+#                  ('LowSugar', 'isHighSugar'),
+#                  ('HighFiber', 'isHighFiber')]
+#
+# # Function to calculate relevance score
+# def calculate_relevance_score(row):
+#     matches = sum(row[col] == row['is' + col] for col, is_col in columns_pairs)
+#     total_pairs = len(columns_pairs)
+#     return matches / total_pairs if total_pairs > 0 else 0
+#
+# # Calculate the score for each row
+# all_merged['request_relevance_score'] = all_merged.apply(calculate_relevance_score, axis=1)
+#
+# all_merged.to_csv('all', sep=',')
 
 # -----------------------------------------------------------------------------------------------------------------------------
 
@@ -145,21 +153,29 @@ X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.25, random
 model = LogisticRegression(penalty='l1', solver='liblinear', C=1.0)
 
 model.fit(X_train, y_train)
-print(model.coef_)
+#print(model.coef_)
 
-# Feature Scaling
-# scaler = StandardScaler()
-# X_train = scaler.fit_transform(X_train)
-# X_test = scaler.transform(X_test)
-#
-# # Create a Logistic Regression model
-# model = LogisticRegression()
-#
-# # Train the model
-# model.fit(X_train, y_train)
-#
-# # Make predictions
-# y_pred = model.predict(X_test)
+
+for i in range(len(model.coef_)):
+    for i in range(model.coef_.shape[1]):  # Iterate over columns
+        coef = model.coef_[0][i]  # Access the coefficient for the first (and only) class
+        if coef != 0:
+            print(f"Feature: {X.columns[i]}, Coefficient: {coef}")
+
+
+#Feature Scaling
+scaler = StandardScaler()
+X_train = scaler.fit_transform(X_train)
+X_test = scaler.transform(X_test)
+
+# Create a Logistic Regression model
+model = LogisticRegression()
+
+# Train the model
+model.fit(X_train, y_train)
+
+# Make predictions
+y_pred = model.predict(X_test)
 
 def calculate_custom_accuracy(TP, TN, FP, FN):
     """
@@ -175,7 +191,7 @@ def calculate_custom_accuracy(TP, TN, FP, FN):
 
 
 # Evaluate the model
-#print("Accuracy:", accuracy_score(y_test, y_pred))
-#print("Confusion Matrix:\n", confusion_matrix(y_test, y_pred))
-#print("Classification Report:\n", classification_report(y_test, y_pred))
+print("Accuracy:", accuracy_score(y_test, y_pred))
+print("Confusion Matrix:\n", confusion_matrix(y_test, y_pred))
+print("Classification Report:\n", classification_report(y_test, y_pred))
 
