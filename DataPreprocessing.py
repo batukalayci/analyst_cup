@@ -89,7 +89,7 @@ diet.dropna(inplace=True) #do we want inplace?
 
 #take average/median of RecipeServing
 
-recipeServingsAvg = recipes['RecipeServings'].mean()
+recipeServingsAvg = recipes['RecipeServings'].median()
 recipeServingsAvg = recipeServingsAvg.round(2)
 newRecipes = recipes
 newRecipes['RecipeServings'].fillna(recipeServingsAvg, inplace=True)
@@ -150,7 +150,7 @@ sns.heatmap(corr,
             fmt=".2f",       # Format for the annotations
             linewidths=.5)   # Space between cells
 
-#plt.show()
+plt.show()
 
 # -----------------------------------------------------------------------------------------------------------------------------
 #
