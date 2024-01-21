@@ -25,7 +25,7 @@ y = all_merged['Like']
 X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.25, random_state=42)
 
 # Initialize AdaBoost Classifier with specified parameters
-ada_clf = AdaBoostClassifier(n_estimators=100, random_state=42)
+ada_clf = AdaBoostClassifier(n_estimators=100, random_state=42, learning_rate=0.1)
 
 # Train the classifier
 ada_clf.fit(X_train, y_train)
