@@ -1,0 +1,24 @@
+Index: firstDraft.py
+IDEA additional info:
+Subsystem: com.intellij.openapi.diff.impl.patch.BaseRevisionTextPatchEP
+<+>import pandas as pd\n\n\n#data = pd.read_csv()
+Subsystem: com.intellij.openapi.diff.impl.patch.CharsetEP
+<+>UTF-8
+===================================================================
+diff --git a/firstDraft.py b/firstDraft.py
+--- a/firstDraft.py	
++++ b/firstDraft.py	
+@@ -1,4 +1,11 @@
+ import pandas as pd
+ 
+ 
+-#data = pd.read_csv()
+\ No newline at end of file
++reviews = pd.read_csv("~/Desktop/reviews.csv")
++
++reviews_train = reviews.iloc[42816:]
++
++reviews_train.to_csv("path_to_your_new_dataset.csv", index=False)
++
++print(reviews_train)
++

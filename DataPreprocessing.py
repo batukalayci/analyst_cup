@@ -27,14 +27,14 @@ trainingReviews = reviews.iloc[42814:140196]
 
 # BINARY VARIABLES IN RECIPES
 
-cal_threshold = 300
-fat_threshold = 250
-chol_threshold = 50
-sod_threshold = 250
-carbs_threshold = 50
-fiber_threshold = 2
-sugar_threshold = 30
-prot_threshold = 20
+cal_threshold = 250
+fat_threshold = 200
+chol_threshold = 100
+sod_threshold = 300
+carbs_threshold = 30
+fiber_threshold = 5
+sugar_threshold = 20
+prot_threshold = 40
 
 recipes['isHighCalorie'] = (recipes['Calories'] > cal_threshold).astype(int)
 recipes['isHighFat'] = (recipes['FatContent'] > fat_threshold).astype(int)

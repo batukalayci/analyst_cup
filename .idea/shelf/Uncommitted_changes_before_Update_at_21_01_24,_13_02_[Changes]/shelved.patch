@@ -1,0 +1,197 @@
+Index: DataPreprocessing.py
+IDEA additional info:
+Subsystem: com.intellij.openapi.diff.impl.patch.BaseRevisionTextPatchEP
+<+>import pandas as pd\nimport matplotlib.pyplot as plt\nimport seaborn as sns\nfrom scipy.stats import stats\nfrom sklearn.ensemble import AdaBoostClassifier\nimport statsmodels.api as sm\n\nfrom sklearn.model_selection import train_test_split, GridSearchCV\nfrom sklearn.naive_bayes import GaussianNB  # or choose another suitable type\nfrom sklearn.metrics import accuracy_score\n\nfrom sklearn.model_selection import train_test_split\nfrom sklearn.linear_model import LogisticRegression\nfrom sklearn.linear_model import Lasso\nfrom sklearn.preprocessing import StandardScaler\nfrom sklearn.metrics import accuracy_score, confusion_matrix, classification_report\nfrom sklearn.tree import DecisionTreeClassifier\n\nreviews = pd.read_csv(\"reviews.csv\")\nrequests = pd.read_csv(\"requests.csv\")\nrecipes = pd.read_csv(\"recipes.csv\")\ndiet = pd.read_csv(\"diet.csv\")\n\ntrainingReviews = reviews.iloc[42814:140196]\n\n# ----------------------------------------------------------------------------------------------------------------------------\n\n# BINARY VARIABLES IN RECIPES\n\ncal_threshold = 600\nfat_threshold = 300\nchol_threshold = 100\nsod_threshold = 400\ncarbs_threshold = 100\nfiber_threshold = 3\nsugar_threshold = 50\nprot_threshold = 40\n\nrecipes['isHighCalorie'] = (recipes['Calories'] > cal_threshold).astype(int)\nrecipes['isHighFat'] = (recipes['FatContent'] > fat_threshold).astype(int)\nrecipes['isHighCholesterol'] = (recipes['CholesterolContent'] > chol_threshold).astype(int)\nrecipes['isHighSodium'] = (recipes['SodiumContent'] > sod_threshold).astype(int)\nrecipes['isHighCarbs'] = (recipes['CarbohydrateContent'] > carbs_threshold).astype(int)\nrecipes['isHighFiber'] = (recipes['FiberContent'] > fiber_threshold).astype(int)\nrecipes['isHighSugar'] = (recipes['SugarContent'] > sugar_threshold).astype(int)\nrecipes['isHighProtein'] = (recipes['ProteinContent'] > prot_threshold).astype(int)\n\n# ----------------------------------------------------------------------------------------------------------------------------\n# IN REVIEWS, CONVERT TRUE TO 1 AND FALSE TO 0.\n\ntrainingReviews = trainingReviews.copy()\ntrainingReviews[\"Like\"] = trainingReviews[\"Like\"].replace({True: 1, False: 0})\nnewTrainingReviews = trainingReviews\n\n# -----------------------------------------------------------------------------------------------------------------------------\n# CREATE A TOTAL TIME COLUMN IN RECIPES\nrecipes['TotalTime'] = recipes['CookTime'] + recipes['PrepTime']\ndesired_column_order = ['RecipeId', 'Name', 'TotalTime', 'RecipeCategory',\n                        'RecipeIngredientQuantities', 'RecipeIngredientParts', 'Calories',\n                        'FatContent', 'SaturatedFatContent', 'CholesterolContent',\n                        'SodiumContent', 'CarbohydrateContent', 'FiberContent', 'SugarContent',\n                        'ProteinContent', 'isHighCalorie',\n                        'isHighFat', 'isHighCholesterol', 'isHighSodium', 'isHighCarbs',\n                        'isHighFiber', 'isHighSugar', 'isHighProtein', 'RecipeServings', 'RecipeYield']\nrecipes = recipes[desired_column_order]\n# -----------------------------------------------------------------------------------------------------------------------------\n# DELETE NAME COLUMN IN RECIPES\nrecipes = recipes.drop(['Name'], axis=1)\n# -----------------------------------------------------------------------------------------------------------------------------\n# STANDARIZE REQUESTS\n\nrequests['Time'] = requests['Time'].apply(lambda s: round(s, 0))\nrequests['Time'] = requests['Time'].astype(int)\n\nrequests['HighProtein'] = requests['HighProtein'].apply(lambda p: 0.5 if p == 'Indifferent' else 1.0)\nrequests['LowSugar'] = requests['LowSugar'].apply(lambda s: 0.5 if s == 'Indifferent' else 0.0)\n\nrequests['LowFat'] = requests['LowFat'].astype(float)\nrequests['HighFiber'] = requests['HighFiber'].astype(float)\n\n# -----------------------------------------------------------------------------------------------------------------------------\n\n# HANDLING NA VALUES\n\n# delete RecipeYield column\nrecipes = recipes.drop(['RecipeYield'], axis=1)\n# delete NA value in diet\ndiet.dropna(inplace=True) #do we want inplace?\n\n#take average/median of RecipeServing\n\nrecipeServingsAvg = recipes['RecipeServings'].median()\nrecipeServingsAvg = recipeServingsAvg.round(2)\nnewRecipes = recipes\nnewRecipes['RecipeServings'].fillna(recipeServingsAvg, inplace=True)\n\n#in Reviews delete Ratings Column\nnewTrainingReviews = newTrainingReviews.drop(['Rating'], axis=1)\n\n\n# ----------------------------------------------------------------------------------------------------------------------------\n\n# MERGING DATASETS\n\nrequest_diet = pd.merge(requests, diet, on='AuthorId', how='left')\n\nrecipe_request_diet = pd.merge(request_diet, recipes, on='RecipeId', how='left')\n\nall_merged = pd.merge(newTrainingReviews, recipe_request_diet, on=['AuthorId', 'RecipeId'], how='left')\n\nall_merged.drop(['TestSetId'], axis=1, inplace=True)\n\nall_merged.drop(['AuthorId', 'RecipeCategory', 'RecipeIngredientQuantities', 'RecipeIngredientParts', 'Diet'], axis=1, inplace=True)\n\n#'ProteinContent', 'Time', 'CarbohydrateContent'\n\n\n\n\n# -----------------------------------------------------------------------------------------------------------------------------\n\n# CREATING THE REQUESTRELEVANCE SCORE\n\n#REQUEST RELEVANCE SCORE\n\ncolumns_pairs = [('HighCalories', 'isHighCalorie'),  # Align HighCalories from requests with isHighCalorie from recipes\n                 ('HighProtein', 'isHighProtein'),   # Align HighProtein from requests with isHighProtein from recipes\n                 ('LowFat', 'isHighFat'),            # Align LowFat from requests with isHighFat from recipes\n                 ('LowSugar', 'isHighSugar'),        # Align LowSugar from requests with isHighSugar from recipes\n                 ('HighFiber', 'isHighFiber')]       # Align HighFiber from requests with isHighFiber from recipes\n\n# Function to calculate relevance score\ndef calculate_relevance_score(row):\n    matches = sum(row[col] == row[is_col] for col, is_col in columns_pairs)  # Use the correct column names from columns_pairs\n    total_pairs = len(columns_pairs)\n    return (matches / total_pairs) * 1000 if total_pairs > 0 else 0\n\n# Calculate the score for each row\nall_merged['request_relevance_score'] = all_merged.apply(calculate_relevance_score, axis=1)\n\n\n\ncorr = all_merged.corr()\n\nplt.figure(figsize=(12, 10))  # You can adjust the size of the figure\nsns.heatmap(corr,\n            annot=True,      # This will write the correlation values in each cell\n            cmap='coolwarm', # Color scheme can be altered; 'coolwarm' is a good choice for correlation\n            vmin=-1, vmax=1, # Set the range of values to be displayed\n            fmt=\".2f\",       # Format for the annotations\n            linewidths=.5)   # Space between cells\n\nplt.show()\n\n# -----------------------------------------------------------------------------------------------------------------------------\n#\nX = all_merged.drop(['Like'], axis=1)\ny = all_merged['Like']\n\nparam_grid = {\n    'n_estimators': [50, 100, 200],\n    'learning_rate': [0.01, 0.1, 1],\n    # Add other parameters here\n}\n\ngrid_search = GridSearchCV(AdaBoostClassifier(random_state=42), param_grid, cv=5, scoring='accuracy')\n\n# Split data into training and test sets\nX_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.25, random_state=42)\n\n\ngrid_search.fit(X_train, y_train)\n\nprint(\"Best Parameters:\", grid_search.best_params_)\nprint(\"Best Score:\", grid_search.best_score_)\n\nnumerical_cols = ['Time', 'Age', 'TotalTime', 'Calories', 'FatContent',\n       'SaturatedFatContent', 'CholesterolContent', 'SodiumContent',\n       'CarbohydrateContent', 'FiberContent', 'SugarContent', 'ProteinContent',\n       'RecipeServings']\nz_scores = all_merged[numerical_cols].apply(stats.zscore)\noutliers = (z_scores.abs() > 3).any(axis=1)\n#all_merged[\"outlier\"] = outliers\nall_merged['Outlier Source'] = ''\nfor col in numerical_cols:\n    outliers = z_scores[col].abs() > 3\n    all_merged.loc[outliers, 'Outlier Source'] += col + '; '\n\noutlier_rows = all_merged[all_merged['Outlier Source'] != '']\n#outlier_rows = all_merged[all_merged['Outlier Source'].count() > 2]\n\nprint(outlier_rows)\n
+Subsystem: com.intellij.openapi.diff.impl.patch.CharsetEP
+<+>UTF-8
+===================================================================
+diff --git a/DataPreprocessing.py b/DataPreprocessing.py
+--- a/DataPreprocessing.py	(revision 63d8ec91cad60649806cf9d12025b4b685d653f5)
++++ b/DataPreprocessing.py	(date 1705838525577)
+@@ -153,26 +153,6 @@
+ plt.show()
+ 
+ # -----------------------------------------------------------------------------------------------------------------------------
+-#
+-X = all_merged.drop(['Like'], axis=1)
+-y = all_merged['Like']
+-
+-param_grid = {
+-    'n_estimators': [50, 100, 200],
+-    'learning_rate': [0.01, 0.1, 1],
+-    # Add other parameters here
+-}
+-
+-grid_search = GridSearchCV(AdaBoostClassifier(random_state=42), param_grid, cv=5, scoring='accuracy')
+-
+-# Split data into training and test sets
+-X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.25, random_state=42)
+-
+-
+-grid_search.fit(X_train, y_train)
+-
+-print("Best Parameters:", grid_search.best_params_)
+-print("Best Score:", grid_search.best_score_)
+ 
+ numerical_cols = ['Time', 'Age', 'TotalTime', 'Calories', 'FatContent',
+        'SaturatedFatContent', 'CholesterolContent', 'SodiumContent',
+@@ -190,3 +170,5 @@
+ #outlier_rows = all_merged[all_merged['Outlier Source'].count() > 2]
+ 
+ print(outlier_rows)
++
++
+Index: AdaBoost.py
+IDEA additional info:
+Subsystem: com.intellij.openapi.diff.impl.patch.BaseRevisionTextPatchEP
+<+>import pandas as pd\nimport matplotlib.pyplot as plt\nimport seaborn as sns\nfrom sklearn.ensemble import AdaBoostClassifier\nimport statsmodels.api as sm\n\nfrom sklearn.model_selection import train_test_split, GridSearchCV\nfrom sklearn.naive_bayes import GaussianNB  # or choose another suitable type\nfrom sklearn.metrics import accuracy_score\n\nfrom sklearn.model_selection import train_test_split\nfrom sklearn.linear_model import LogisticRegression\nfrom sklearn.linear_model import Lasso\nfrom sklearn.preprocessing import StandardScaler\nfrom sklearn.metrics import accuracy_score, confusion_matrix, classification_report\n\nreviews = pd.read_csv(\"reviews.csv\")\nrequests = pd.read_csv(\"requests.csv\")\nrecipes = pd.read_csv(\"recipes.csv\")\ndiet = pd.read_csv(\"diet.csv\")\n\ntrainingReviews = reviews.iloc[42814:140196]\n\n# ----------------------------------------------------------------------------------------------------------------------------\n\n# BINARY VARIABLES IN RECIPES\n\ncal_threshold = 300\nfat_threshold = 250\nchol_threshold = 50\nsod_threshold = 250\ncarbs_threshold = 50\nfiber_threshold = 2\nsugar_threshold = 30\nprot_threshold = 20\n\nrecipes['isHighCalorie'] = (recipes['Calories'] > cal_threshold).astype(int)\nrecipes['isHighFat'] = (recipes['FatContent'] > fat_threshold).astype(int)\nrecipes['isHighCholesterol'] = (recipes['CholesterolContent'] > chol_threshold).astype(int)\nrecipes['isHighSodium'] = (recipes['SodiumContent'] > sod_threshold).astype(int)\nrecipes['isHighCarbs'] = (recipes['CarbohydrateContent'] > carbs_threshold).astype(int)\nrecipes['isHighFiber'] = (recipes['FiberContent'] > fiber_threshold).astype(int)\nrecipes['isHighSugar'] = (recipes['SugarContent'] > sugar_threshold).astype(int)\nrecipes['isHighProtein'] = (recipes['ProteinContent'] > prot_threshold).astype(int)\n\n# ----------------------------------------------------------------------------------------------------------------------------\n# IN REVIEWS, CONVERT TRUE TO 1 AND FALSE TO 0.\n\ntrainingReviews = trainingReviews.copy()\ntrainingReviews[\"Like\"] = trainingReviews[\"Like\"].replace({True: 1, False: 0})\nnewTrainingReviews = trainingReviews\n\n# -----------------------------------------------------------------------------------------------------------------------------\n# CREATE A TOTAL TIME COLUMN IN RECIPES\nrecipes['TotalTime'] = recipes['CookTime'] + recipes['PrepTime']\ndesired_column_order = ['RecipeId', 'Name', 'TotalTime', 'RecipeCategory',\n                        'RecipeIngredientQuantities', 'RecipeIngredientParts', 'Calories',\n                        'FatContent', 'SaturatedFatContent', 'CholesterolContent',\n                        'SodiumContent', 'CarbohydrateContent', 'FiberContent', 'SugarContent',\n                        'ProteinContent', 'isHighCalorie',\n                        'isHighFat', 'isHighCholesterol', 'isHighSodium', 'isHighCarbs',\n                        'isHighFiber', 'isHighSugar', 'isHighProtein', 'RecipeServings', 'RecipeYield']\nrecipes = recipes[desired_column_order]\n# -----------------------------------------------------------------------------------------------------------------------------\n# DELETE NAME COLUMN IN RECIPES\nrecipes = recipes.drop(['Name'], axis=1)\n# -----------------------------------------------------------------------------------------------------------------------------\n# STANDARIZE REQUESTS\n\nrequests['Time'] = requests['Time'].apply(lambda s: round(s, 0))\nrequests['Time'] = requests['Time'].astype(int)\n\nrequests['HighProtein'] = requests['HighProtein'].apply(lambda p: 0.5 if p == 'Indifferent' else 1.0)\nrequests['LowSugar'] = requests['LowSugar'].apply(lambda s: 0.5 if s == 'Indifferent' else 0.0)\n\nrequests['LowFat'] = requests['LowFat'].astype(float)\nrequests['HighFiber'] = requests['HighFiber'].astype(float)\n\n# -----------------------------------------------------------------------------------------------------------------------------\n\n# HANDLING NA VALUES\n\n# delete RecipeYield column\nrecipes = recipes.drop(['RecipeYield'], axis=1)\n# delete NA value in diet\ndiet.dropna(inplace=True) #do we want inplace?\n\n#take average/median of RecipeServing\n\nrecipeServingsAvg = recipes['RecipeServings'].mean()\nrecipeServingsAvg = recipeServingsAvg.round(2)\nnewRecipes = recipes\nnewRecipes['RecipeServings'].fillna(recipeServingsAvg, inplace=True)\n\n#in Reviews delete Ratings Column\nnewTrainingReviews = newTrainingReviews.drop(['Rating'], axis=1)\n\n\n# ----------------------------------------------------------------------------------------------------------------------------\n\n# MERGING DATASETS\n\nrequest_diet = pd.merge(requests, diet, on='AuthorId', how='left')\n\nrecipe_request_diet = pd.merge(request_diet, recipes, on='RecipeId', how='left')\n\nall_merged = pd.merge(newTrainingReviews, recipe_request_diet, on=['AuthorId', 'RecipeId'], how='left')\n\nall_merged.drop(['TestSetId'], axis=1, inplace=True)\n\nall_merged.drop(['AuthorId', 'RecipeCategory', 'RecipeIngredientQuantities', 'RecipeIngredientParts', 'Diet'], axis=1, inplace=True)\n\n#'ProteinContent', 'Time', 'CarbohydrateContent'\n\n\n\n\n# -----------------------------------------------------------------------------------------------------------------------------\n\n# CREATING THE REQUESTRELEVANCE SCORE\n\n#REQUEST RELEVANCE SCORE\n\ncolumns_pairs = [('HighCalories', 'isHighCalorie'),  # Align HighCalories from requests with isHighCalorie from recipes\n                 ('HighProtein', 'isHighProtein'),   # Align HighProtein from requests with isHighProtein from recipes\n                 ('LowFat', 'isHighFat'),            # Align LowFat from requests with isHighFat from recipes\n                 ('LowSugar', 'isHighSugar'),        # Align LowSugar from requests with isHighSugar from recipes\n                 ('HighFiber', 'isHighFiber')]       # Align HighFiber from requests with isHighFiber from recipes\n\n# Function to calculate relevance score\ndef calculate_relevance_score(row):\n    matches = sum(row[col] == row[is_col] for col, is_col in columns_pairs)  # Use the correct column names from columns_pairs\n    total_pairs = len(columns_pairs)\n    return (matches / total_pairs) * 1000 if total_pairs > 0 else 0\n\n# Calculate the score for each row\nall_merged['request_relevance_score'] = all_merged.apply(calculate_relevance_score, axis=1)\n\n\n\ncorr = all_merged.corr()\n\nplt.figure(figsize=(12, 10))  # You can adjust the size of the figure\nsns.heatmap(corr,\n            annot=True,      # This will write the correlation values in each cell\n            cmap='coolwarm', # Color scheme can be altered; 'coolwarm' is a good choice for correlation\n            vmin=-1, vmax=1, # Set the range of values to be displayed\n            fmt=\".2f\",       # Format for the annotations\n            linewidths=.5)   # Space between cells\n\n#plt.show()\n\n# -----------------------------------------------------------------------------------------------------------------------------\n\nX = all_merged.drop(['Like'], axis=1)\ny = all_merged['Like']\n\n# Split data into training and test sets\nX_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.25, random_state=42)\n\n# Initialize AdaBoost Classifier with specified parameters\nada_clf = AdaBoostClassifier(n_estimators=100, random_state=42)\n\n# Train the classifier\nada_clf.fit(X_train, y_train)\n\n# Make predictions\ny_pred = ada_clf.predict(X_test)\n\n# Evaluate the classifier\nconf_matrix = confusion_matrix(y_test, y_pred)\nTP = conf_matrix[0, 0]  # True Positives\nTN = conf_matrix[1, 1]  # True Negatives\nFP = conf_matrix[0, 1]  # False Positives\nFN = conf_matrix[1, 0]  # False Negatives\n\n# Calculate Sensitivity and Specificity\nsensitivity = TP / (TP + FN) if (TP + FN) != 0 else 0\nspecificity = TN / (TN + FP) if (TN + FP) != 0 else 0\n\n# Calculate Custom Accuracy\ncustom_accuracy = (sensitivity + specificity) / 2\nprint(\"Custom Accuracy:\", custom_accuracy)
+Subsystem: com.intellij.openapi.diff.impl.patch.CharsetEP
+<+>UTF-8
+===================================================================
+diff --git a/AdaBoost.py b/AdaBoost.py
+--- a/AdaBoost.py	(revision 63d8ec91cad60649806cf9d12025b4b685d653f5)
++++ b/AdaBoost.py	(date 1705838525582)
+@@ -14,143 +14,6 @@
+ from sklearn.preprocessing import StandardScaler
+ from sklearn.metrics import accuracy_score, confusion_matrix, classification_report
+ 
+-reviews = pd.read_csv("reviews.csv")
+-requests = pd.read_csv("requests.csv")
+-recipes = pd.read_csv("recipes.csv")
+-diet = pd.read_csv("diet.csv")
+-
+-trainingReviews = reviews.iloc[42814:140196]
+-
+-# ----------------------------------------------------------------------------------------------------------------------------
+-
+-# BINARY VARIABLES IN RECIPES
+-
+-cal_threshold = 300
+-fat_threshold = 250
+-chol_threshold = 50
+-sod_threshold = 250
+-carbs_threshold = 50
+-fiber_threshold = 2
+-sugar_threshold = 30
+-prot_threshold = 20
+-
+-recipes['isHighCalorie'] = (recipes['Calories'] > cal_threshold).astype(int)
+-recipes['isHighFat'] = (recipes['FatContent'] > fat_threshold).astype(int)
+-recipes['isHighCholesterol'] = (recipes['CholesterolContent'] > chol_threshold).astype(int)
+-recipes['isHighSodium'] = (recipes['SodiumContent'] > sod_threshold).astype(int)
+-recipes['isHighCarbs'] = (recipes['CarbohydrateContent'] > carbs_threshold).astype(int)
+-recipes['isHighFiber'] = (recipes['FiberContent'] > fiber_threshold).astype(int)
+-recipes['isHighSugar'] = (recipes['SugarContent'] > sugar_threshold).astype(int)
+-recipes['isHighProtein'] = (recipes['ProteinContent'] > prot_threshold).astype(int)
+-
+-# ----------------------------------------------------------------------------------------------------------------------------
+-# IN REVIEWS, CONVERT TRUE TO 1 AND FALSE TO 0.
+-
+-trainingReviews = trainingReviews.copy()
+-trainingReviews["Like"] = trainingReviews["Like"].replace({True: 1, False: 0})
+-newTrainingReviews = trainingReviews
+-
+-# -----------------------------------------------------------------------------------------------------------------------------
+-# CREATE A TOTAL TIME COLUMN IN RECIPES
+-recipes['TotalTime'] = recipes['CookTime'] + recipes['PrepTime']
+-desired_column_order = ['RecipeId', 'Name', 'TotalTime', 'RecipeCategory',
+-                        'RecipeIngredientQuantities', 'RecipeIngredientParts', 'Calories',
+-                        'FatContent', 'SaturatedFatContent', 'CholesterolContent',
+-                        'SodiumContent', 'CarbohydrateContent', 'FiberContent', 'SugarContent',
+-                        'ProteinContent', 'isHighCalorie',
+-                        'isHighFat', 'isHighCholesterol', 'isHighSodium', 'isHighCarbs',
+-                        'isHighFiber', 'isHighSugar', 'isHighProtein', 'RecipeServings', 'RecipeYield']
+-recipes = recipes[desired_column_order]
+-# -----------------------------------------------------------------------------------------------------------------------------
+-# DELETE NAME COLUMN IN RECIPES
+-recipes = recipes.drop(['Name'], axis=1)
+-# -----------------------------------------------------------------------------------------------------------------------------
+-# STANDARIZE REQUESTS
+-
+-requests['Time'] = requests['Time'].apply(lambda s: round(s, 0))
+-requests['Time'] = requests['Time'].astype(int)
+-
+-requests['HighProtein'] = requests['HighProtein'].apply(lambda p: 0.5 if p == 'Indifferent' else 1.0)
+-requests['LowSugar'] = requests['LowSugar'].apply(lambda s: 0.5 if s == 'Indifferent' else 0.0)
+-
+-requests['LowFat'] = requests['LowFat'].astype(float)
+-requests['HighFiber'] = requests['HighFiber'].astype(float)
+-
+-# -----------------------------------------------------------------------------------------------------------------------------
+-
+-# HANDLING NA VALUES
+-
+-# delete RecipeYield column
+-recipes = recipes.drop(['RecipeYield'], axis=1)
+-# delete NA value in diet
+-diet.dropna(inplace=True) #do we want inplace?
+-
+-#take average/median of RecipeServing
+-
+-recipeServingsAvg = recipes['RecipeServings'].mean()
+-recipeServingsAvg = recipeServingsAvg.round(2)
+-newRecipes = recipes
+-newRecipes['RecipeServings'].fillna(recipeServingsAvg, inplace=True)
+-
+-#in Reviews delete Ratings Column
+-newTrainingReviews = newTrainingReviews.drop(['Rating'], axis=1)
+-
+-
+-# ----------------------------------------------------------------------------------------------------------------------------
+-
+-# MERGING DATASETS
+-
+-request_diet = pd.merge(requests, diet, on='AuthorId', how='left')
+-
+-recipe_request_diet = pd.merge(request_diet, recipes, on='RecipeId', how='left')
+-
+-all_merged = pd.merge(newTrainingReviews, recipe_request_diet, on=['AuthorId', 'RecipeId'], how='left')
+-
+-all_merged.drop(['TestSetId'], axis=1, inplace=True)
+-
+-all_merged.drop(['AuthorId', 'RecipeCategory', 'RecipeIngredientQuantities', 'RecipeIngredientParts', 'Diet'], axis=1, inplace=True)
+-
+-#'ProteinContent', 'Time', 'CarbohydrateContent'
+-
+-
+-
+-
+-# -----------------------------------------------------------------------------------------------------------------------------
+-
+-# CREATING THE REQUESTRELEVANCE SCORE
+-
+-#REQUEST RELEVANCE SCORE
+-
+-columns_pairs = [('HighCalories', 'isHighCalorie'),  # Align HighCalories from requests with isHighCalorie from recipes
+-                 ('HighProtein', 'isHighProtein'),   # Align HighProtein from requests with isHighProtein from recipes
+-                 ('LowFat', 'isHighFat'),            # Align LowFat from requests with isHighFat from recipes
+-                 ('LowSugar', 'isHighSugar'),        # Align LowSugar from requests with isHighSugar from recipes
+-                 ('HighFiber', 'isHighFiber')]       # Align HighFiber from requests with isHighFiber from recipes
+-
+-# Function to calculate relevance score
+-def calculate_relevance_score(row):
+-    matches = sum(row[col] == row[is_col] for col, is_col in columns_pairs)  # Use the correct column names from columns_pairs
+-    total_pairs = len(columns_pairs)
+-    return (matches / total_pairs) * 1000 if total_pairs > 0 else 0
+-
+-# Calculate the score for each row
+-all_merged['request_relevance_score'] = all_merged.apply(calculate_relevance_score, axis=1)
+-
+-
+-
+-corr = all_merged.corr()
+-
+-plt.figure(figsize=(12, 10))  # You can adjust the size of the figure
+-sns.heatmap(corr,
+-            annot=True,      # This will write the correlation values in each cell
+-            cmap='coolwarm', # Color scheme can be altered; 'coolwarm' is a good choice for correlation
+-            vmin=-1, vmax=1, # Set the range of values to be displayed
+-            fmt=".2f",       # Format for the annotations
+-            linewidths=.5)   # Space between cells
+-
+-#plt.show()
+-
+-# -----------------------------------------------------------------------------------------------------------------------------
+ 
+ X = all_merged.drop(['Like'], axis=1)
+ y = all_merged['Like']
