@@ -1,6 +1,7 @@
 import pandas as pd
 import matplotlib.pyplot as plt
 import seaborn as sns
+from scipy.stats import stats
 from sklearn.ensemble import AdaBoostClassifier
 import statsmodels.api as sm
 
@@ -172,3 +173,20 @@ grid_search.fit(X_train, y_train)
 
 print("Best Parameters:", grid_search.best_params_)
 print("Best Score:", grid_search.best_score_)
+
+numerical_cols = ['Time', 'Age', 'TotalTime', 'Calories', 'FatContent',
+       'SaturatedFatContent', 'CholesterolContent', 'SodiumContent',
+       'CarbohydrateContent', 'FiberContent', 'SugarContent', 'ProteinContent',
+       'RecipeServings']
+z_scores = all_merged[numerical_cols].apply(stats.zscore)
+outliers = (z_scores.abs() > 3).any(axis=1)
+#all_merged["outlier"] = outliers
+all_merged['Outlier Source'] = ''
+for col in numerical_cols:
+    outliers = z_scores[col].abs() > 3
+    all_merged.loc[outliers, 'Outlier Source'] += col + '; '
+
+outlier_rows = all_merged[all_merged['Outlier Source'] != '']
+#outlier_rows = all_merged[all_merged['Outlier Source'].count() > 2]
+
+print(outlier_rows)
