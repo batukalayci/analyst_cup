@@ -25,14 +25,14 @@ trainingReviews = reviews.iloc[42814:140196]
 
 # BINARY VARIABLES IN RECIPES
 
-cal_threshold = 600
-fat_threshold = 300
-chol_threshold = 100
-sod_threshold = 400
-carbs_threshold = 100
-fiber_threshold = 3
-sugar_threshold = 50
-prot_threshold = 40
+cal_threshold = 300
+fat_threshold = 250
+chol_threshold = 50
+sod_threshold = 250
+carbs_threshold = 50
+fiber_threshold = 2
+sugar_threshold = 30
+prot_threshold = 20
 
 recipes['isHighCalorie'] = (recipes['Calories'] > cal_threshold).astype(int)
 recipes['isHighFat'] = (recipes['FatContent'] > fat_threshold).astype(int)
@@ -151,41 +151,33 @@ sns.heatmap(corr,
 #plt.show()
 
 # -----------------------------------------------------------------------------------------------------------------------------
-#
+
 X = all_merged.drop(['Like'], axis=1)
 y = all_merged['Like']
 
 # Split data into training and test sets
 X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.25, random_state=42)
 
-# Define the parameter grid
-param_grid = {
-    'n_estimators': [50, 100, 200],
-    'learning_rate': [0.01, 0.1, 1]
-}
+# Initialize AdaBoost Classifier with specified parameters
+ada_clf = AdaBoostClassifier(n_estimators=100, random_state=42)
 
-# Perform Grid Search
-grid_search = GridSearchCV(AdaBoostClassifier(random_state=42), param_grid, cv=5, scoring='accuracy')
-grid_search.fit(X_train, y_train)
-print("Best Parameters:", grid_search.best_params_)
-print("Best Score:", grid_search.best_score_)
-
-# Use the best model from grid search
-best_ada_clf = grid_search.best_estimator_
-y_pred_best = best_ada_clf.predict(X_test)
-
-# Evaluate the best model
-conf_matrix_best = confusion_matrix(y_test, y_pred_best)
-TP_best = conf_matrix_best[0, 0]
-TN_best = conf_matrix_best[1, 1]
-FP_best = conf_matrix_best[0, 1]
-FN_best = conf_matrix_best[1, 0]
-sensitivity_best = TP_best / (TP_best + FN_best) if (TP_best + FN_best) != 0 else 0
-specificity_best = TN_best / (TN_best + FP_best) if (TN_best + FP_best) != 0 else 0
-custom_accuracy_best = (sensitivity_best + specificity_best) / 2
-#print("Custom Accuracy of Best Model:", custom_accuracy_best)
-
-# Optionally, compare with default AdaBoost model
-ada_clf = AdaBoostClassifier(n_estimators=10, random_state=42)
+# Train the classifier
 ada_clf.fit(X_train, y_train)
-y_pred_default = ada_clf.predict(X_test)
+
+# Make predictions
+y_pred = ada_clf.predict(X_test)
+
+# Evaluate the classifier
+conf_matrix = confusion_matrix(y_test, y_pred)
+TP = conf_matrix[0, 0]  # True Positives
+TN = conf_matrix[1, 1]  # True Negatives
+FP = conf_matrix[0, 1]  # False Positives
+FN = conf_matrix[1, 0]  # False Negatives
+
+# Calculate Sensitivity and Specificity
+sensitivity = TP / (TP + FN) if (TP + FN) != 0 else 0
+specificity = TN / (TN + FP) if (TN + FP) != 0 else 0
+
+# Calculate Custom Accuracy
+custom_accuracy = (sensitivity + specificity) / 2
+print("Custom Accuracy:", custom_accuracy)
