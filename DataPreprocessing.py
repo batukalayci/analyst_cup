@@ -27,14 +27,14 @@ trainingReviews = reviews.iloc[42814:140196]
 
 # BINARY VARIABLES IN RECIPES
 
-cal_threshold = 600
-fat_threshold = 300
-chol_threshold = 100
-sod_threshold = 400
-carbs_threshold = 100
-fiber_threshold = 3
-sugar_threshold = 50
-prot_threshold = 40
+cal_threshold = 300
+fat_threshold = 250
+chol_threshold = 50
+sod_threshold = 250
+carbs_threshold = 50
+fiber_threshold = 2
+sugar_threshold = 30
+prot_threshold = 20
 
 recipes['isHighCalorie'] = (recipes['Calories'] > cal_threshold).astype(int)
 recipes['isHighFat'] = (recipes['FatContent'] > fat_threshold).astype(int)
@@ -159,4 +159,6 @@ numerical_cols = ['Time', 'Age', 'TotalTime', 'Calories', 'FatContent',
        'CarbohydrateContent', 'FiberContent', 'SugarContent', 'ProteinContent',
        'RecipeServings']
 
-all_merged = all_merged[(all_merged[numerical_cols].apply(stats.zscore).abs() <= 3).all(axis=1)]
+all_merged = all_merged[(all_merged[numerical_cols].apply(stats.zscore).abs() <= 3.5).all(axis=1)]
+
+all_merged.to_csv('all_merged', sep=',')
