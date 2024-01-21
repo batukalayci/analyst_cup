@@ -153,40 +153,10 @@ sns.heatmap(corr,
 plt.show()
 
 # -----------------------------------------------------------------------------------------------------------------------------
-#
-X = all_merged.drop(['Like'], axis=1)
-y = all_merged['Like']
-
-param_grid = {
-    'n_estimators': [50, 100, 200],
-    'learning_rate': [0.01, 0.1, 1],
-    # Add other parameters here
-}
-
-grid_search = GridSearchCV(AdaBoostClassifier(random_state=42), param_grid, cv=5, scoring='accuracy')
-
-# Split data into training and test sets
-X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.25, random_state=42)
-
-
-grid_search.fit(X_train, y_train)
-
-print("Best Parameters:", grid_search.best_params_)
-print("Best Score:", grid_search.best_score_)
 
 numerical_cols = ['Time', 'Age', 'TotalTime', 'Calories', 'FatContent',
        'SaturatedFatContent', 'CholesterolContent', 'SodiumContent',
        'CarbohydrateContent', 'FiberContent', 'SugarContent', 'ProteinContent',
        'RecipeServings']
-z_scores = all_merged[numerical_cols].apply(stats.zscore)
-outliers = (z_scores.abs() > 3).any(axis=1)
-#all_merged["outlier"] = outliers
-all_merged['Outlier Source'] = ''
-for col in numerical_cols:
-    outliers = z_scores[col].abs() > 3
-    all_merged.loc[outliers, 'Outlier Source'] += col + '; '
 
-outlier_rows = all_merged[all_merged['Outlier Source'] != '']
-#outlier_rows = all_merged[all_merged['Outlier Source'].count() > 2]
-
-print(outlier_rows)
+all_merged = all_merged[(all_merged[numerical_cols].apply(stats.zscore).abs() <= 3).all(axis=1)]
