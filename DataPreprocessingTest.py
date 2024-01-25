@@ -6,7 +6,7 @@ from sklearn.ensemble import AdaBoostClassifier, RandomForestClassifier
 import statsmodels.api as sm
 
 from sklearn.model_selection import train_test_split, GridSearchCV
-from sklearn.naive_bayes import GaussianNB  # or choose another suitable type
+from sklearn.naive_bayes import GaussianNB
 from sklearn.metrics import accuracy_score
 
 from sklearn.model_selection import train_test_split
@@ -31,10 +31,8 @@ y = all_merged['Like']
 
 X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.25, random_state=42)
 
-# Initialize the Random Forest Classifier with a random state
 rf_clf = RandomForestClassifier(n_estimators=100, random_state=42)
 
-# Train the classifier
 rf_clf.fit(X_train, y_train)
 
 # ----------------------------------------------------------------------------------------------------------------------------
@@ -96,9 +94,7 @@ requests['HighFiber'] = requests['HighFiber'].astype(float)
 
 # HANDLING NA VALUES
 
-# delete RecipeYield column
 recipes = recipes.drop(['RecipeYield'], axis=1)
-# delete NA value in diet
 diet.dropna(inplace=True) #do we want inplace?
 
 #take average/median of RecipeServing
@@ -143,28 +139,24 @@ columns_pairs = [('HighCalories', 'isHighCalorie'),  # Align HighCalories from r
                  ('LowSugar', 'isHighSugar'),        # Align LowSugar from requests with isHighSugar from recipes
                  ('HighFiber', 'isHighFiber')]       # Align HighFiber from requests with isHighFiber from recipes
 
-# Function to calculate relevance score
 def calculate_relevance_score(row):
     matches = sum(row[col] == row[is_col] for col, is_col in columns_pairs)  # Use the correct column names from columns_pairs
     total_pairs = len(columns_pairs)
     return (matches / total_pairs) * 1000 if total_pairs > 0 else 0
 
-# Calculate the score for each row
 all_merged_test['request_relevance_score'] = all_merged_test.apply(calculate_relevance_score, axis=1)
 
 
 
 corr = all_merged.corr()
 
-plt.figure(figsize=(12, 10))  # You can adjust the size of the figure
+plt.figure(figsize=(12, 10))
 sns.heatmap(corr,
-            annot=True,      # This will write the correlation values in each cell
-            cmap='coolwarm', # Color scheme can be altered; 'coolwarm' is a good choice for correlation
-            vmin=-1, vmax=1, # Set the range of values to be displayed
-            fmt=".2f",       # Format for the annotations
-            linewidths=.5)   # Space between cells
-
-#plt.show()
+            annot=True,
+            cmap='coolwarm',
+            vmin=-1, vmax=1,
+            fmt=".2f",
+            linewidths=.5)
 
 # -----------------------------------------------------------------------------------------------------------------------------
 
@@ -186,7 +178,6 @@ test_predictions = rf_clf.predict(all_merged_test)
 
 id_column = range(len(test_predictions))
 
-# Step 2: Combine 'id' and 'prediction' into a DataFrame
 prediction_dataset = pd.DataFrame({
     'id': id_column,
     'prediction': test_predictions
