@@ -156,11 +156,11 @@ all_merged_copy = all_merged.copy()
 X = all_merged_copy.drop(['Like'], axis=1)
 y = all_merged['Like']
 
-X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.25, random_state=42)
+X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.25, random_state=81)
 
-rf_clf = RandomForestClassifier(n_estimators=100, random_state=42)
+ada_clf = AdaBoostClassifier(n_estimators=100, random_state=27)
 
-rf_clf.fit(X_train, y_train)
+ada_clf.fit(X_train, y_train)
 
 # ----------------------------------------------------------------------------------------------------------------------------
 
@@ -273,7 +273,7 @@ all_merged_test['request_relevance_score'] = all_merged_test.apply(calculate_rel
 if 'Like' in all_merged_test.columns:
     all_merged_test = all_merged_test.drop(['Like'], axis=1)
 
-test_predictions = rf_clf.predict(all_merged_test)
+test_predictions = ada_clf.predict(all_merged_test)
 
 id_column = range(1, len(test_predictions) + 1)
 
