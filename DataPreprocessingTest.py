@@ -151,7 +151,7 @@ numerical_cols = ['Time', 'Age', 'TotalTime', 'Calories', 'FatContent',
 
 all_merged = all_merged[(all_merged[numerical_cols].apply(stats.zscore).abs() <= 3.5).all(axis=1)]
 
-testReviews = reviews.iloc[:42814]
+testReviews = reviews.iloc[:42815]
 all_merged = pd.read_csv('all_merged')
 
 all_merged_copy = all_merged.copy()
