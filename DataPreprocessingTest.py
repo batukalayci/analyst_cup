@@ -2,19 +2,10 @@ import pandas as pd
 import matplotlib.pyplot as plt
 import seaborn as sns
 from scipy.stats import stats
-from sklearn.ensemble import AdaBoostClassifier, RandomForestClassifier
-import statsmodels.api as sm
-
-from sklearn.model_selection import train_test_split, GridSearchCV
-from sklearn.naive_bayes import GaussianNB
-from sklearn.metrics import accuracy_score
+from sklearn.ensemble import RandomForestClassifier
 
 from sklearn.model_selection import train_test_split
-from sklearn.linear_model import LogisticRegression
-from sklearn.linear_model import Lasso
-from sklearn.preprocessing import StandardScaler
-from sklearn.metrics import accuracy_score, confusion_matrix, classification_report
-from sklearn.tree import DecisionTreeClassifier
+
 
 reviews = pd.read_csv("reviews.csv")
 requests = pd.read_csv("requests.csv")
@@ -124,34 +115,20 @@ print(all_merged['Like'].sum())
 
 #REQUEST RELEVANCE SCORE
 
-columns_pairs = [('HighCalories', 'isHighCalorie'),  # Align HighCalories from requests with isHighCalorie from recipes
-                 ('HighProtein', 'isHighProtein'),   # Align HighProtein from requests with isHighProtein from recipes
-                 ('LowFat', 'isHighFat'),            # Align LowFat from requests with isHighFat from recipes
-                 ('LowSugar', 'isHighSugar'),        # Align LowSugar from requests with isHighSugar from recipes
-                 ('HighFiber', 'isHighFiber')]       # Align HighFiber from requests with isHighFiber from recipes
+columns_pairs = [('HighCalories', 'isHighCalorie'),
+                 ('HighProtein', 'isHighProtein'),
+                 ('LowFat', 'isHighFat'),
+                 ('LowSugar', 'isHighSugar'),
+                 ('HighFiber', 'isHighFiber')]
 
-# Function to calculate relevance score
 def calculate_relevance_score(row):
-    matches = sum(row[col] == row[is_col] for col, is_col in columns_pairs)  # Use the correct column names from columns_pairs
+    matches = sum(row[col] == row[is_col] for col, is_col in columns_pairs)
     total_pairs = len(columns_pairs)
     return (matches / total_pairs) * 1000 if total_pairs > 0 else 0
 
-# Calculate the score for each row
 all_merged['request_relevance_score'] = all_merged.apply(calculate_relevance_score, axis=1)
 
 
-
-corr = all_merged.corr()
-
-plt.figure(figsize=(12, 10))  # You can adjust the size of the figure
-sns.heatmap(corr,
-            annot=True,      # This will write the correlation values in each cell
-            cmap='coolwarm', # Color scheme can be altered; 'coolwarm' is a good choice for correlation
-            vmin=-1, vmax=1, # Set the range of values to be displayed
-            fmt=".2f",       # Format for the annotations
-            linewidths=.5)   # Space between cells
-
-#plt.show()
 
 # -----------------------------------------------------------------------------------------------------------------------------
 
@@ -317,7 +294,7 @@ if 'Like' in all_merged_test.columns:
 
 test_predictions = rf_clf.predict(all_merged_test)
 
-id_column = range(len(test_predictions))
+id_column = range(1, len(test_predictions) + 1)
 
 prediction_dataset = pd.DataFrame({
     'id': id_column,
