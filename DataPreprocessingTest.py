@@ -22,6 +22,20 @@ recipes = pd.read_csv("recipes.csv")
 diet = pd.read_csv("diet.csv")
 
 testReviews = reviews.iloc[:42814]
+all_merged = pd.read_csv('all_merged')
+
+all_merged_copy = all_merged.copy()
+
+X = all_merged_copy.drop(['Like'], axis=1)
+y = all_merged['Like']
+
+X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.25, random_state=42)
+
+# Initialize the Random Forest Classifier with a random state
+rf_clf = RandomForestClassifier(n_estimators=100, random_state=42)
+
+# Train the classifier
+rf_clf.fit(X_train, y_train)
 
 # ----------------------------------------------------------------------------------------------------------------------------
 
@@ -106,11 +120,11 @@ request_diet = pd.merge(requests, diet, on='AuthorId', how='left')
 
 recipe_request_diet = pd.merge(request_diet, recipes, on='RecipeId', how='left')
 
-all_merged = pd.merge(newTestReviews, recipe_request_diet, on=['AuthorId', 'RecipeId'], how='left')
+all_merged_test = pd.merge(newTestReviews, recipe_request_diet, on=['AuthorId', 'RecipeId'], how='left')
 
-all_merged.drop(['TestSetId'], axis=1, inplace=True)
+all_merged_test.drop(['TestSetId'], axis=1, inplace=True)
 
-all_merged.drop(['AuthorId', 'RecipeCategory', 'RecipeIngredientQuantities', 'RecipeIngredientParts', 'Diet'], axis=1, inplace=True)
+all_merged_test.drop(['AuthorId', 'RecipeCategory', 'RecipeIngredientQuantities', 'RecipeIngredientParts', 'Diet'], axis=1, inplace=True)
 
 #'ProteinContent', 'Time', 'CarbohydrateContent'
 
@@ -136,7 +150,7 @@ def calculate_relevance_score(row):
     return (matches / total_pairs) * 1000 if total_pairs > 0 else 0
 
 # Calculate the score for each row
-all_merged['request_relevance_score'] = all_merged.apply(calculate_relevance_score, axis=1)
+all_merged_test['request_relevance_score'] = all_merged_test.apply(calculate_relevance_score, axis=1)
 
 
 
@@ -163,23 +177,25 @@ all_merged_test = all_merged[(all_merged[numerical_cols].apply(stats.zscore).abs
 
 all_merged_test.to_csv('all_merged_test', sep=',')
 
-X = all_merged.drop(['Like'], axis=1)
-y = all_merged['Like']
+# -----------------------------------------------------------------------------------------------------------------------------
 
-X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.25, random_state=42)
+if 'Like' in all_merged_test.columns:
+    all_merged_test = all_merged_test.drop(['Like'], axis=1)
 
-# Initialize the Random Forest Classifier with a random state
-rf_clf = RandomForestClassifier(n_estimators=100, random_state=42)
+test_predictions = rf_clf.predict(all_merged_test)
 
-# Train the classifier
-rf_clf.fit(X_train, y_train)
+id_column = range(len(test_predictions))
 
-X_test_data = all_merged_test.drop(['Like'], axis=1)
+# Step 2: Combine 'id' and 'prediction' into a DataFrame
+prediction_dataset = pd.DataFrame({
+    'id': id_column,
+    'prediction': test_predictions
+})
 
-# Step 3: Make Predictions on Test Data
-all_merged_test['predictions'] = rf_clf.predict(X_test_data)
+prediction_dataset.set_index('id', inplace=True)
 
-# Step 4: Prepare the Submission
-submission = all_merged_test[['predictions']].reset_index(drop=True)
-submission.index.name = 'index'
-submission.to_csv('submission.csv', index=True)
+prediction_dataset.to_csv('prediction')
+
+prediction_dataset.to_csv('~/Desktop/predictions.csv', index=True)
+
+

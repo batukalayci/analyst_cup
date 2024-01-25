@@ -115,8 +115,9 @@ all_merged.drop(['AuthorId', 'RecipeCategory', 'RecipeIngredientQuantities', 'Re
 #'ProteinContent', 'Time', 'CarbohydrateContent'
 
 
+all_merged.to_csv('all_merged', sep=',')
 
-
+print(all_merged['Like'].sum())
 # -----------------------------------------------------------------------------------------------------------------------------
 
 # CREATING THE REQUESTRELEVANCE SCORE
@@ -160,5 +161,3 @@ numerical_cols = ['Time', 'Age', 'TotalTime', 'Calories', 'FatContent',
        'RecipeServings']
 
 all_merged = all_merged[(all_merged[numerical_cols].apply(stats.zscore).abs() <= 3.5).all(axis=1)]
-
-all_merged.to_csv('all_merged', sep=',')
