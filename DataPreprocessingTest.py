@@ -289,7 +289,7 @@ if 'Like' in all_merged_test.columns:
 
 test_predictions = rf_clf.predict(all_merged_test)
 
-id_column = range(len(test_predictions))
+id_column = range(1, len(test_predictions) + 1)
 
 prediction_dataset = pd.DataFrame({
     'id': id_column,
