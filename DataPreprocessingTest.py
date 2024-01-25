@@ -151,6 +151,8 @@ numerical_cols = ['Time', 'Age', 'TotalTime', 'Calories', 'FatContent',
 
 all_merged = all_merged[(all_merged[numerical_cols].apply(stats.zscore).abs() <= 3.5).all(axis=1)]
 
+all_merged.to_csv('all_merged')
+
 testReviews = reviews.iloc[:42815]
 all_merged = pd.read_csv('all_merged')
 
@@ -284,6 +286,10 @@ all_merged_test.to_csv('all_merged_test', sep=',')
 
 # -----------------------------------------------------------------------------------------------------------------------------
 
+print(all_merged.columns)
+print("____________")
+print(all_merged_test.columns)
+
 if 'Like' in all_merged_test.columns:
     all_merged_test = all_merged_test.drop(['Like'], axis=1)
 
@@ -297,6 +303,10 @@ prediction_dataset = pd.DataFrame({
 })
 
 prediction_dataset.set_index('id', inplace=True)
+
+num_rows = len(all_merged_test)
+#
+print(num_rows)
 
 prediction_dataset.to_csv('prediction')
 
