@@ -119,8 +119,6 @@ all_merged.drop(['AuthorId', 'RecipeCategory', 'RecipeIngredientQuantities', 'Re
 
 
 all_merged.to_csv('all_merged', sep=',')
-
-print(all_merged['Like'].sum())
 # -----------------------------------------------------------------------------------------------------------------------------
 
 # CREATING THE REQUESTRELEVANCE SCORE
@@ -151,10 +149,7 @@ numerical_cols = ['Time', 'Age', 'TotalTime', 'Calories', 'FatContent',
 
 all_merged = all_merged[(all_merged[numerical_cols].apply(stats.zscore).abs() <= 3.5).all(axis=1)]
 
-all_merged.to_csv('all_merged')
-
-testReviews = reviews.iloc[:42815]
-all_merged = pd.read_csv('all_merged')
+testReviews = reviews.iloc[:42814]
 
 all_merged_copy = all_merged.copy()
 
@@ -270,25 +265,10 @@ def calculate_relevance_score(row):
 
 all_merged_test['request_relevance_score'] = all_merged_test.apply(calculate_relevance_score, axis=1)
 
-# -----------------------------------------------------------------------------------------------------------------------------
 
 
 # -----------------------------------------------------------------------------------------------------------------------------
 
-numerical_cols = ['Time', 'Age', 'TotalTime', 'Calories', 'FatContent',
-       'SaturatedFatContent', 'CholesterolContent', 'SodiumContent',
-       'CarbohydrateContent', 'FiberContent', 'SugarContent', 'ProteinContent',
-       'RecipeServings']
-
-all_merged_test = all_merged[(all_merged[numerical_cols].apply(stats.zscore).abs() <= 3.5).all(axis=1)]
-
-all_merged_test.to_csv('all_merged_test', sep=',')
-
-# -----------------------------------------------------------------------------------------------------------------------------
-
-print(all_merged.columns)
-print("____________")
-print(all_merged_test.columns)
 
 if 'Like' in all_merged_test.columns:
     all_merged_test = all_merged_test.drop(['Like'], axis=1)
@@ -305,9 +285,9 @@ prediction_dataset = pd.DataFrame({
 prediction_dataset.set_index('id', inplace=True)
 
 num_rows = len(all_merged_test)
-#
+
 print(num_rows)
 
-prediction_dataset.to_csv('prediction')
+#prediction_dataset.to_csv('PREDICTION')
 
-prediction_dataset.to_csv('~/Desktop/predictions.csv', index=True)
+prediction_dataset.to_csv('~/Desktop/PREDICTION.csv', index=True)
