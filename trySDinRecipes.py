@@ -127,7 +127,7 @@ X = training.drop(['Like'], axis=1)
 X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.25, random_state=81)
 
 #rfc = AdaBoostClassifier(n_estimators=100, random_state=27)
-model = DecisionTreeClassifier(random_state=27)
+model = RandomForestClassifier(random_state=27)
 
 model.fit(X_train, y_train)
 
