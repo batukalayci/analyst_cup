@@ -286,8 +286,6 @@ prediction_dataset.set_index('id', inplace=True)
 
 num_rows = len(all_merged_test)
 
-print(num_rows)
-
 #prediction_dataset.to_csv('PREDICTION')
 
 prediction_dataset.to_csv('~/Desktop/PREDICTION.csv', index=True)

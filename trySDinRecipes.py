@@ -25,6 +25,12 @@ recipes['FatContent'] = zscore(recipes['FatContent'])
 recipes['SugarContent'] = zscore(recipes['SugarContent'])
 recipes['FiberContent'] = zscore(recipes['FiberContent'])
 
+recipes = recipes[(recipes['Calories'] <= 3) &
+                  (recipes['ProteinContent'] <= 3) &
+                  (recipes['FatContent'] <= 3) &
+                  (recipes['SugarContent'] <= 3) &
+                  (recipes['FiberContent'] <= 3)]
+
 
 # ----------------------------------------------------------------------------------------------------------------------------
 # IN REVIEWS, CONVERT TRUE TO 1 AND FALSE TO 0.
