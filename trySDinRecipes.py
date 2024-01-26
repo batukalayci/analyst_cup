@@ -32,7 +32,6 @@ recipes['FatContent'] = stats.zscore(recipes['FatContent'])
 recipes['SugarContent'] = stats.zscore(recipes['SugarContent'])
 recipes['FiberContent'] = stats.zscore(recipes['FiberContent'])
 
-
 # ----------------------------------------------------------------------------------------------------------------------------
 # IN REVIEWS, CONVERT TRUE TO 1 AND FALSE TO 0.
 
@@ -55,7 +54,8 @@ recipes['Calories'] = recipes.apply(lambda i: -i['Calories'] if i['HighCalories'
 recipes['ProteinContent'] = recipes.apply(lambda i: 0 if i['HighProtein'] == 0.5 else i['ProteinContent'], axis=1)
 recipes['FatContent'] = recipes.apply(lambda i: -i['FatContent'] if i['LowFat'] == 1 else i['FatContent'], axis=1)
 recipes['SugarContent'] = recipes.apply(lambda i: i['SugarContent'] if i['LowSugar'] == 0 else 0, axis=1)
-recipes['FiberContent'] = recipes.apply(lambda i: -i['FiberContent'] if i['HighFiber'] == 0 else i['FiberContent'], axis=1)
+recipes['FiberContent'] = recipes.apply(lambda i: -i['FiberContent'] if i['HighFiber'] == 0 else i['FiberContent'],
+                                        axis=1)
 recipes['TimeDif'] = recipes['Time'] - recipes['TotalTime']
 
 # -----------------------------------------------------------------------------------------------------------------------------
@@ -81,18 +81,17 @@ requests['HighFiber'] = requests['HighFiber'].astype(float)
 # delete RecipeYield column
 recipes = recipes.drop(['RecipeYield'], axis=1)
 # delete NA value in diet
-diet.dropna(inplace=True) #do we want inplace?
+diet.dropna(inplace=True)  # do we want inplace?
 
-#take average/median of RecipeServing
+# take average/median of RecipeServing
 
 recipeServingsAvg = recipes['RecipeServings'].median()
 recipeServingsAvg = recipeServingsAvg.round(2)
 newRecipes = recipes
 newRecipes['RecipeServings'].fillna(recipeServingsAvg, inplace=True)
 
-#in Reviews delete Ratings Column
+# in Reviews delete Ratings Column
 newTrainingReviews = newTrainingReviews.drop(['Rating'], axis=1)
-
 
 # ----------------------------------------------------------------------------------------------------------------------------
 
@@ -106,7 +105,8 @@ all_merged = pd.merge(newTrainingReviews, recipe_request_diet, on=['AuthorId', '
 
 all_merged.drop(['TestSetId'], axis=1, inplace=True)
 
-all_merged.drop(['AuthorId', 'RecipeCategory', 'RecipeIngredientQuantities', 'RecipeIngredientParts', 'Diet'], axis=1, inplace=True)
+all_merged.drop(['AuthorId', 'RecipeCategory', 'RecipeIngredientQuantities', 'RecipeIngredientParts', 'Diet'], axis=1,
+                inplace=True)
 
 requests['HighProtein'] = requests['HighProtein'].apply(lambda p: 0.5 if p == 'Indifferent' else 1.0)
 
@@ -128,16 +128,16 @@ newTestReviews = testReviews
 # HANDLING NA VALUES
 
 recipes_copy = recipes_copy.drop(['RecipeYield'], axis=1)
-diet.dropna(inplace=True) #do we want inplace?
+diet.dropna(inplace=True)  # do we want inplace?
 
-#take average/median of RecipeServing
+# take average/median of RecipeServing
 
 recipeServingsAvg = recipes_copy['RecipeServings'].median()
 recipeServingsAvg = recipeServingsAvg.round(2)
 newRecipes_copy = recipes_copy
 newRecipes_copy['RecipeServings'].fillna(recipeServingsAvg, inplace=True)
 
-#in Reviews delete Ratings Column
+# in Reviews delete Ratings Column
 newTestReviews = newTestReviews.drop(['Rating'], axis=1)
 
 # ----------------------------------------------------------------------------------------------------------------------------
@@ -152,25 +152,28 @@ all_merged_test = pd.merge(newTestReviews, recipe_request_diet, on=['AuthorId', 
 
 all_merged_test.drop(['TestSetId'], axis=1, inplace=True)
 
-all_merged_test.drop(['AuthorId', 'RecipeCategory', 'RecipeIngredientQuantities', 'RecipeIngredientParts', 'Diet'], axis=1, inplace=True)
+all_merged_test.drop(['AuthorId', 'RecipeCategory', 'RecipeIngredientQuantities', 'RecipeIngredientParts', 'Diet'],
+                     axis=1, inplace=True)
 
 # -----------------------------------------------------------------------------------------------------------------------------
 
 all_merged = all_merged.drop(['RecipeId', 'Time', 'TotalTime', 'HighCalories', 'HighProtein', 'LowFat', 'LowSugar',
-       'HighFiber', 'SaturatedFatContent', 'CholesterolContent', 'SodiumContent',
-       'CarbohydrateContent', 'RecipeServings'], axis=1)
+                              'HighFiber', 'SaturatedFatContent', 'CholesterolContent', 'SodiumContent',
+                              'CarbohydrateContent', 'RecipeServings'], axis=1)
+
+all_merged_test = all_merged_test.drop(
+    ['RecipeId', 'Time', 'TotalTime', 'HighCalories', 'HighProtein', 'LowFat', 'LowSugar',
+     'HighFiber', 'SaturatedFatContent', 'CholesterolContent', 'SodiumContent',
+     'CarbohydrateContent', 'RecipeServings'], axis=1)
 
 all_merged_copy = all_merged.copy()
 
-X = all_merged_copy.drop(['Like'], axis=1)
-y = all_merged['Like']
-
-X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.25, random_state=81)
+X_train = all_merged_copy.drop(['Like'], axis=1)
+y_train = all_merged['Like']
 
 ada_clf = AdaBoostClassifier(n_estimators=100, random_state=27)
 
 ada_clf.fit(X_train, y_train)
-
 
 if 'Like' in all_merged_test.columns:
     all_merged_test = all_merged_test.drop(['Like'], axis=1)
@@ -190,6 +193,6 @@ num_rows = len(all_merged_test)
 
 print(num_rows)
 
-#prediction_dataset.to_csv('PREDICTION')
+# prediction_dataset.to_csv('PREDICTION')
 
 prediction_dataset.to_csv('~/Desktop/PREDICTION.csv', index=True)
