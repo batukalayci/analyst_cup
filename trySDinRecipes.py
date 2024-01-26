@@ -1,21 +1,14 @@
-import numpy as np
 import pandas as pd
-import matplotlib.pyplot as plt
-import seaborn as sns
-from scipy.stats import zscore
-from sklearn.ensemble import AdaBoostClassifier, RandomForestClassifier
-import statsmodels.api as sm
 
-from sklearn.model_selection import train_test_split, GridSearchCV
-from sklearn.naive_bayes import GaussianNB
-from sklearn.metrics import accuracy_score
+from scipy.stats import zscore
 
 from sklearn.model_selection import train_test_split
+
+from sklearn.ensemble import AdaBoostClassifier, RandomForestClassifier
 from sklearn.linear_model import LogisticRegression
-from sklearn.linear_model import Lasso
-from sklearn.preprocessing import StandardScaler
-from sklearn.metrics import accuracy_score, confusion_matrix, classification_report
 from sklearn.tree import DecisionTreeClassifier
+
+# ----------------------------------------------------------------------------------------------------------------------------
 
 reviews = pd.read_csv("reviews.csv")
 requests = pd.read_csv("requests.csv")
@@ -128,7 +121,7 @@ training = all_merged[all_merged['Like'].notna()]
 
 #------------------------------------------------------------------------------------------------------
 
-y = training['Like']
+y = training['Like'].astype(int)
 X = training.drop(['Like'], axis=1)
 
 X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.25, random_state=81)
@@ -153,7 +146,7 @@ prediction_dataset = pd.DataFrame({
 
 print(sum(test_predictions))
 
-# prediction_dataset.set_index('id', inplace=True)
-#
-#
-# prediction_dataset.to_csv('~/Desktop/PREDICTION.csv', index=True)
+prediction_dataset.set_index('id', inplace=True)
+
+
+prediction_dataset.to_csv('~/Desktop/PREDICTION.csv', index=True)
