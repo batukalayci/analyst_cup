@@ -50,6 +50,14 @@ desired_column_order = ['RecipeId', 'Name', 'TotalTime', 'RecipeCategory',
                         'SodiumContent', 'CarbohydrateContent', 'FiberContent', 'SugarContent',
                         'ProteinContent', 'RecipeServings', 'RecipeYield']
 recipes = recipes[desired_column_order]
+
+recipes['Calories'] = recipes.apply(lambda i: -i['Calories'] if i['HighCalories'] == 0 else i['Calories'], axis=1)
+recipes['ProteinContent'] = recipes.apply(lambda i: 0 if i['HighProtein'] == 0.5 else i['ProteinContent'], axis=1)
+recipes['FatContent'] = recipes.apply(lambda i: -i['FatContent'] if i['LowFat'] == 1 else i['FatContent'], axis=1)
+recipes['SugarContent'] = recipes.apply(lambda i: i['SugarContent'] if i['LowSugar'] == 0 else 0, axis=1)
+recipes['FiberContent'] = recipes.apply(lambda i: -i['FiberContent'] if i['HighFiber'] == 0 else i['FiberContent'], axis=1)
+recipes['TimeDif'] = recipes['Time'] - recipes['TotalTime']
+
 # -----------------------------------------------------------------------------------------------------------------------------
 # DELETE NAME COLUMN IN RECIPES
 recipes = recipes.drop(['Name'], axis=1)
@@ -102,22 +110,9 @@ all_merged.drop(['AuthorId', 'RecipeCategory', 'RecipeIngredientQuantities', 'Re
 
 requests['HighProtein'] = requests['HighProtein'].apply(lambda p: 0.5 if p == 'Indifferent' else 1.0)
 
-all_merged['Calories'] = all_merged.apply(lambda i: -i['Calories'] if i['HighCalories'] == 0 else i['Calories'], axis=1)
-all_merged['ProteinContent'] = all_merged.apply(lambda i: 0 if i['HighProtein'] == 0.5 else i['ProteinContent'], axis=1)
-all_merged['FatContent'] = all_merged.apply(lambda i: -i['FatContent'] if i['LowFat'] == 1 else i['FatContent'], axis=1)
-all_merged['SugarContent'] = all_merged.apply(lambda i: i['SugarContent'] if i['LowSugar'] == 0 else 0, axis=1)
-all_merged['FiberContent'] = all_merged.apply(lambda i: -i['FiberContent'] if i['HighFiber'] == 0 else i['FiberContent'], axis=1)
-all_merged['TimeDif'] = all_merged['Time'] - all_merged['TotalTime']
-
 all_merged.to_csv('all_merged', sep=',')
 
 # -----------------------------------------------------------------------------------------------------------------------------
-
-numerical_cols = ['Time', 'Age', 'TotalTime',
-       'SaturatedFatContent', 'CholesterolContent', 'SodiumContent',
-       'CarbohydrateContent', 'RecipeServings']
-
-all_merged = all_merged[(all_merged[numerical_cols].apply(stats.zscore).abs() <= 3.5).all(axis=1)]
 
 testReviews = reviews.iloc[:42814]
 
