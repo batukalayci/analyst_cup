@@ -99,12 +99,6 @@ all_merged.to_csv('all_merged', sep=',')
 
 # -----------------------------------------------------------------------------------------------------------------------------
 
-all_merged = all_merged[(abs(all_merged['Calories']) <= 3) &
-                        (abs(all_merged['ProteinContent']) <= 3) &
-                        (abs(all_merged['FatContent']) <= 3) &
-                        (abs(all_merged['SugarContent']) <= 3) &
-                        (abs(all_merged['FiberContent']) <= 3)]
-
 all_merged['Calories'] = all_merged.apply(lambda i: -i['Calories'] if i['HighCalories'] == 0 else i['Calories'], axis=1)
 all_merged['ProteinContent'] = all_merged.apply(lambda i: 0 if i['HighProtein'] == 0.5 else i['ProteinContent'], axis=1)
 all_merged['FatContent'] = all_merged.apply(lambda i: -i['FatContent'] if i['LowFat'] == 1 else i['FatContent'], axis=1)
@@ -122,7 +116,11 @@ all_merged = all_merged.drop(['RecipeId', 'Time', 'TotalTime', 'HighCalories', '
 test = all_merged[all_merged['Like'].isna()]
 training = all_merged[all_merged['Like'].notna()]
 
-print(training.columns)
+training = training[(abs(training['Calories']) <= 3) &
+                        (abs(training['ProteinContent']) <= 3) &
+                        (abs(training['FatContent']) <= 3) &
+                        (abs(training['SugarContent']) <= 3) &
+                        (abs(training['FiberContent']) <= 3)]
 
 # ------------------------------------------------------------------------------------------------------
 
@@ -131,15 +129,14 @@ training_copy = training.copy()
 X_train = training_copy.drop(['Like'], axis=1)
 y_train = training['Like'].astype(int)
 
-# rfc = AdaBoostClassifier(n_estimators=100, random_state=27)
-model = RandomForestClassifier(random_state=27)
+ada = AdaBoostClassifier(n_estimators=100, random_state=2023, learning_rate=0.9)
 
-model.fit(X_train, y_train)
+ada.fit(X_train, y_train)
 
 if 'Like' in test.columns:
     test = test.drop(['Like'], axis=1)
 
-test_predictions = model.predict(test)
+test_predictions = ada.predict(test)
 
 id_column = range(1, len(test_predictions) + 1)
 
