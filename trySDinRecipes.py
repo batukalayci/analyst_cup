@@ -6,6 +6,7 @@ from sklearn.model_selection import train_test_split
 
 from sklearn.ensemble import AdaBoostClassifier, RandomForestClassifier
 from sklearn.linear_model import LogisticRegression
+from sklearn.neighbors import KNeighborsClassifier
 from sklearn.tree import DecisionTreeClassifier
 
 # ----------------------------------------------------------------------------------------------------------------------------
@@ -121,6 +122,9 @@ training = training[(abs(training['Calories']) <= 3) &
                         (abs(training['FatContent']) <= 3) &
                         (abs(training['SugarContent']) <= 3) &
                         (abs(training['FiberContent']) <= 3)]
+#print(len(test))
+#print(len(training))
+print(sum(training['Like'].astype(int)) / len(training))
 
 # ------------------------------------------------------------------------------------------------------
 
@@ -129,14 +133,15 @@ training_copy = training.copy()
 X_train = training_copy.drop(['Like'], axis=1)
 y_train = training['Like'].astype(int)
 
-ada = AdaBoostClassifier(n_estimators=100, random_state=2023, learning_rate=0.9)
+#ada = AdaBoostClassifier(base_estimator=LogisticRegression, random_state=2023, learning_rate=1)
+model = KNeighborsClassifier(n_neighbors=1, weights='distance', metric='euclidean')
 
-ada.fit(X_train, y_train)
+model.fit(X_train, y_train)
 
 if 'Like' in test.columns:
     test = test.drop(['Like'], axis=1)
 
-test_predictions = ada.predict(test)
+test_predictions = model.predict(test)
 
 id_column = range(1, len(test_predictions) + 1)
 
@@ -145,9 +150,9 @@ prediction_dataset = pd.DataFrame({
     'prediction': test_predictions
 })
 
-print(sum(test_predictions))
+print(sum(test_predictions) / len(test))
 
 prediction_dataset.set_index('id', inplace=True)
 
-prediction_dataset.to_csv('~/Desktop/PREDICTION.csv', index=True)
+#prediction_dataset.to_csv('~/Desktop/PREDICTION.csv', index=True)
 

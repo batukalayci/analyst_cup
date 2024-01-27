@@ -32,7 +32,7 @@ y_train = train_data['Like']
 X_test = test_data.drop('Like', axis=1)
 
 # Concatenate the training and test sets
-combined_data = pd.concat([X_train, X_test], ignore_index=True)
+#combined_data = pd.concat([X_train, X_test], ignore_index=True)
 
 # Apply the same preprocessing steps to the combined data
 # ...

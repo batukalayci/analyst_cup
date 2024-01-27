@@ -161,3 +161,7 @@ numerical_cols = ['Time', 'Age', 'TotalTime', 'Calories', 'FatContent',
        'RecipeServings']
 
 all_merged = all_merged[(all_merged[numerical_cols].apply(stats.zscore).abs() <= 3.5).all(axis=1)]
+
+count_of_ones = (trainingReviews['Like'] == 1).sum()
+print(count_of_ones)
+

@@ -198,7 +198,7 @@ combined_data = pd.concat([X_train, X_test], ignore_index=True)
 # ...
 
 # Train your model on the preprocessed training data
-model = RandomForestClassifier()  # Replace with your preferred model
+model = AdaBoostClassifier()  # Replace with your preferred model
 model.fit(X_train, y_train)
 
 # Predict 'Like' column on the preprocessed test data
