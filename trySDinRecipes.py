@@ -102,12 +102,6 @@ all_merged.to_csv('all_merged', sep=',')
 
 # -----------------------------------------------------------------------------------------------------------------------------
 
-all_merged = all_merged[(abs(all_merged['Calories']) <= 3) &
-                        (abs(all_merged['ProteinContent']) <= 3) &
-                        (abs(all_merged['FatContent']) <= 3) &
-                        (abs(all_merged['SugarContent']) <= 3) &
-                        (abs(all_merged['FiberContent']) <= 3)]
-
 all_merged['Calories'] = all_merged.apply(lambda i: -i['Calories'] if i['HighCalories'] == 0 else i['Calories'], axis=1)
 all_merged['ProteinContent'] = all_merged.apply(lambda i: 0 if i['HighProtein'] == 0.5 else i['ProteinContent'], axis=1)
 all_merged['FatContent'] = all_merged.apply(lambda i: -i['FatContent'] if i['LowFat'] == 1 else i['FatContent'], axis=1)
@@ -115,8 +109,6 @@ all_merged['SugarContent'] = all_merged.apply(lambda i: i['SugarContent'] if i['
 all_merged['FiberContent'] = all_merged.apply(
     lambda i: -i['FiberContent'] if i['HighFiber'] == 0 else i['FiberContent'], axis=1)
 all_merged['TimeDif'] = all_merged['Time'] - all_merged['TotalTime']
-
-all_merged.iloc[:5000].to_csv('just_to_check', sep=',')
 
 all_merged = all_merged.drop(['RecipeId', 'Time', 'TotalTime', 'HighCalories', 'HighProtein', 'LowFat', 'LowSugar',
                               'HighFiber', 'SaturatedFatContent', 'CholesterolContent', 'SodiumContent',
@@ -127,7 +119,11 @@ all_merged = all_merged.drop(['RecipeId', 'Time', 'TotalTime', 'HighCalories', '
 test = all_merged[all_merged['Like'].isna()]
 training = all_merged[all_merged['Like'].notna()]
 
-
+training = training[(abs(training['Calories']) <= 3) &
+                        (abs(training['ProteinContent']) <= 3) &
+                        (abs(training['FatContent']) <= 3) &
+                        (abs(training['SugarContent']) <= 3) &
+                        (abs(training['FiberContent']) <= 3)]
 
 # ------------------------------------------------------------------------------------------------------
 
@@ -185,6 +181,8 @@ prediction_dataset = pd.DataFrame({
     'prediction': test_predictions
 })
 
+print(sum(test_predictions))
+
 prediction_dataset.set_index('id', inplace=True)
 
-prediction_dataset.to_csv('~/Desktop/PREDICTION.csv', index=True)
+prediction_dataset.to_csv('~/Desktop/PREDICTION_Stacking.csv', index=True)
