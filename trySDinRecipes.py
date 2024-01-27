@@ -2,11 +2,10 @@ import pandas as pd
 
 from scipy.stats import zscore
 
-from sklearn.model_selection import train_test_split
+from sklearn.model_selection import train_test_split, cross_val_score
 
-from sklearn.ensemble import AdaBoostClassifier, RandomForestClassifier
+from sklearn.ensemble import AdaBoostClassifier, RandomForestClassifier, StackingClassifier, GradientBoostingClassifier
 from sklearn.linear_model import LogisticRegression
-from sklearn.neighbors import KNeighborsClassifier
 from sklearn.tree import DecisionTreeClassifier
 
 # ----------------------------------------------------------------------------------------------------------------------------
@@ -26,6 +25,7 @@ recipes['FatContent'] = zscore(recipes['FatContent'])
 recipes['SugarContent'] = zscore(recipes['SugarContent'])
 recipes['FiberContent'] = zscore(recipes['FiberContent'])
 
+
 # ----------------------------------------------------------------------------------------------------------------------------
 # IN REVIEWS, CONVERT TRUE TO 1 AND FALSE TO 0.
 
@@ -43,6 +43,7 @@ desired_column_order = ['RecipeId', 'Name', 'TotalTime', 'RecipeCategory',
                         'SodiumContent', 'CarbohydrateContent', 'FiberContent', 'SugarContent',
                         'ProteinContent', 'RecipeServings', 'RecipeYield']
 recipes = recipes[desired_column_order]
+
 
 # -----------------------------------------------------------------------------------------------------------------------------
 # DELETE NAME COLUMN IN RECIPES
@@ -79,6 +80,7 @@ newRecipes['RecipeServings'].fillna(recipeServingsAvg, inplace=True)
 # in Reviews delete Ratings Column
 newTrainingReviews = newTrainingReviews.drop(['Rating'], axis=1)
 
+
 # ----------------------------------------------------------------------------------------------------------------------------
 
 # MERGING DATASETS
@@ -100,6 +102,12 @@ all_merged.to_csv('all_merged', sep=',')
 
 # -----------------------------------------------------------------------------------------------------------------------------
 
+all_merged = all_merged[(abs(all_merged['Calories']) <= 3) &
+                        (abs(all_merged['ProteinContent']) <= 3) &
+                        (abs(all_merged['FatContent']) <= 3) &
+                        (abs(all_merged['SugarContent']) <= 3) &
+                        (abs(all_merged['FiberContent']) <= 3)]
+
 all_merged['Calories'] = all_merged.apply(lambda i: -i['Calories'] if i['HighCalories'] == 0 else i['Calories'], axis=1)
 all_merged['ProteinContent'] = all_merged.apply(lambda i: 0 if i['HighProtein'] == 0.5 else i['ProteinContent'], axis=1)
 all_merged['FatContent'] = all_merged.apply(lambda i: -i['FatContent'] if i['LowFat'] == 1 else i['FatContent'], axis=1)
@@ -107,6 +115,8 @@ all_merged['SugarContent'] = all_merged.apply(lambda i: i['SugarContent'] if i['
 all_merged['FiberContent'] = all_merged.apply(
     lambda i: -i['FiberContent'] if i['HighFiber'] == 0 else i['FiberContent'], axis=1)
 all_merged['TimeDif'] = all_merged['Time'] - all_merged['TotalTime']
+
+all_merged.iloc[:5000].to_csv('just_to_check', sep=',')
 
 all_merged = all_merged.drop(['RecipeId', 'Time', 'TotalTime', 'HighCalories', 'HighProtein', 'LowFat', 'LowSugar',
                               'HighFiber', 'SaturatedFatContent', 'CholesterolContent', 'SodiumContent',
@@ -117,31 +127,56 @@ all_merged = all_merged.drop(['RecipeId', 'Time', 'TotalTime', 'HighCalories', '
 test = all_merged[all_merged['Like'].isna()]
 training = all_merged[all_merged['Like'].notna()]
 
-training = training[(abs(training['Calories']) <= 3) &
-                        (abs(training['ProteinContent']) <= 3) &
-                        (abs(training['FatContent']) <= 3) &
-                        (abs(training['SugarContent']) <= 3) &
-                        (abs(training['FiberContent']) <= 3)]
-#print(len(test))
-#print(len(training))
-print(sum(training['Like'].astype(int)) / len(training))
+
 
 # ------------------------------------------------------------------------------------------------------
 
 training_copy = training.copy()
-
+#
 X_train = training_copy.drop(['Like'], axis=1)
 y_train = training['Like'].astype(int)
 
-#ada = AdaBoostClassifier(base_estimator=LogisticRegression, random_state=2023, learning_rate=1)
-model = KNeighborsClassifier(n_neighbors=1, weights='distance', metric='euclidean')
+# rfc = AdaBoostClassifier(n_estimators=100, random_state=27)
+# model = RandomForestClassifier(random_state=27)
+#
+# model.fit(X_train, y_train)
+#
+# if 'Like' in test.columns:
+#     test = test.drop(['Like'], axis=1)
+#
+# test_predictions = model.predict(test)
+#
+# id_column = range(1, len(test_predictions) + 1)
+#
+# prediction_dataset = pd.DataFrame({
+#     'id': id_column,
+#     'prediction': test_predictions
+# })
+#
+# print(sum(test_predictions))
+#
+# prediction_dataset.set_index('id', inplace=True)
+#
+# prediction_dataset.to_csv('~/Desktop/PREDICTION.csv', index=True)
 
-model.fit(X_train, y_train)
+base_models = [
+    ('dt', DecisionTreeClassifier()),
+    ('rf', RandomForestClassifier()),
+    ('gb', GradientBoostingClassifier())
+]
+# Define a meta-model
+meta_model = LogisticRegression()
+
+# Create the stacking model
+stacking_model = StackingClassifier(estimators=base_models, final_estimator=meta_model)
+
+# Fit the model
+stacking_model.fit(X_train, y_train)
 
 if 'Like' in test.columns:
     test = test.drop(['Like'], axis=1)
 
-test_predictions = model.predict(test)
+test_predictions = stacking_model.predict(test)
 
 id_column = range(1, len(test_predictions) + 1)
 
@@ -150,9 +185,6 @@ prediction_dataset = pd.DataFrame({
     'prediction': test_predictions
 })
 
-print(sum(test_predictions) / len(test))
-
 prediction_dataset.set_index('id', inplace=True)
 
-#prediction_dataset.to_csv('~/Desktop/PREDICTION.csv', index=True)
-
+prediction_dataset.to_csv('~/Desktop/PREDICTION.csv', index=True)
