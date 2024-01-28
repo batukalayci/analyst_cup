@@ -120,6 +120,7 @@ all_merged = all_merged.drop(['RecipeId', 'Time', 'HighCalories', 'HighProtein',
 test = all_merged[all_merged['Like'].isna()]
 training = all_merged[all_merged['Like'].notna()]
 
+
 training = training[(abs(training['Calories']) <= 3.5) &
                     (abs(training['ProteinContent']) <= 3.5) &
                     (abs(training['FatContent']) <= 3.5) &
